@@ -103,6 +103,23 @@ select.field,.shop select{appearance:none;-webkit-appearance:none;padding-right:
 .tbl-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--soft)}
 .tbl-bar .field{max-width:300px}
 .tbl-scroll{overflow-x:auto}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.toolbar .field{max-width:320px}
+.side.sticky{position:sticky;top:84px}
+.group{scroll-margin-top:84px}
+.group-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 16px 12px 10px;background:#FBFBF9;border-bottom:1px solid var(--soft)}
+.group-head.closed{border-bottom:0}
+.group-head .spacer{flex:1}
+.chev{width:32px;height:32px;border:0;border-radius:8px;background:transparent;display:grid;place-items:center;color:var(--muted)}
+.chev:hover{background:rgba(23,24,26,.06);color:var(--ink)}
+.chev svg{transition:transform .2s var(--ease);transform:rotate(-90deg)}
+.chev.open svg{transform:none}
+.group-title{font-size:17px;font-weight:650;letter-spacing:-.015em;border:1px solid transparent;border-radius:8px;padding:4px 8px;margin-left:-6px;background:transparent;max-width:100%;transition:border-color .15s var(--ease),box-shadow .15s var(--ease),background-color .15s var(--ease)}
+.group-title:hover{border-color:var(--line-strong)}
+.group-title:focus{outline:0;border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 4px var(--accent-ring)}
+.group-add{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;padding:14px 16px;border-bottom:1px solid var(--soft);background:var(--accent-soft)}
+.group thead{position:absolute;left:-9999px}
+.group td:first-child{width:38%}
 table{width:100%;border-collapse:collapse;font-size:14px;min-width:580px}
 th{text-align:left;color:var(--muted);font-size:12px;font-weight:600;padding:12px 18px 10px;border-bottom:1px solid var(--soft)}
 td{padding:10px 18px;border-bottom:1px solid var(--soft)}
@@ -191,6 +208,7 @@ tbody tr:last-child td{border-bottom:0}
     selTemplate: 't-dart', selField: 'f4',
     newFabricName: '', newFabricGroup: 'Spandex', newGroupName: '', newFieldLabel: '', newFieldKind: 'fabric', newValue: '',
     q: '', fq: '', addingField: false, addingGroup: false,
+    collapsed: {}, addingIn: null, sheerDefault: { Mesh: true, Lace: true },
     history: [], lastAction: ''
   };
   var SP = ['black', 'white', 'navy', 'burgundy', 'plum', 'dusty-rose', 'aloe', 'emerald'];
@@ -214,7 +232,7 @@ tbody tr:last-child td{border-bottom:0}
   function fld() { var t = tpl(); if (!t) return null; return t.fields.filter(function (f) { return f.id === S.selField; })[0] || null; }
   function match(name, q) { return !q.trim() || name.toLowerCase().indexOf(q.trim().toLowerCase()) >= 0; }
   function snapshot(msg) {
-    S.history.push(JSON.stringify({ fabrics: S.fabrics, groups: S.groups, templates: S.templates, products: S.products, selTemplate: S.selTemplate, selField: S.selField }));
+    S.history.push(JSON.stringify({ fabrics: S.fabrics, groups: S.groups, sheerDefault: S.sheerDefault, templates: S.templates, products: S.products, selTemplate: S.selTemplate, selField: S.selField }));
     if (S.history.length > 40) S.history.shift();
     S.lastAction = msg;
   }
@@ -228,19 +246,24 @@ tbody tr:last-child td{border-bottom:0}
       for (var k in snap) S[k] = snap[k];
       S.lastAction = 'Last change undone';
     },
-    group: function (d) { S.activeGroup = d.v; },
+    jump: function (d) { S.collapsed[S.groups[+d.v]] = false; jumpTo = 'grp-' + d.v; },
+    toggleCollapse: function (d) { var g = S.groups[+d.v]; S.collapsed[g] = !S.collapsed[g]; if (S.collapsed[g] && S.addingIn === g) S.addingIn = null; },
+    showAddIn: function (d) { var g = S.groups[+d.v]; S.addingIn = g; S.collapsed[g] = false; S.newFabricName = ''; focusNext = 'newFabricName'; },
+    cancelAddIn: function () { S.addingIn = null; S.newFabricName = ''; },
+    sheerDefault: function (d) { var g = S.groups[+d.v]; snapshot(g + ' default updated'); S.sheerDefault[g] = !S.sheerDefault[g]; },
     showAddGroup: function () { S.addingGroup = true; focusNext = 'newGroupName'; },
     cancelAddGroup: function () { S.addingGroup = false; S.newGroupName = ''; },
     addGroup: function () {
       var n = S.newGroupName.trim();
       if (!n || S.groups.indexOf(n) >= 0) return;
-      snapshot('Group ' + n + ' added'); S.groups.push(n); S.newGroupName = ''; S.newFabricGroup = n; S.addingGroup = false;
+      snapshot('Group ' + n + ' added'); S.groups.push(n); S.newGroupName = ''; S.addingGroup = false;
+      S.addingIn = n; S.newFabricName = ''; focusNext = 'newFabricName'; jumpTo = 'grp-' + (S.groups.length - 1);
     },
     addFabric: function () {
-      var n = S.newFabricName.trim(); if (!n) return;
-      snapshot(n + ' added to ' + S.newFabricGroup);
-      S.fabrics.push({ id: n.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now(), name: n, group: S.newFabricGroup, sheer: S.newFabricGroup === 'Mesh' || S.newFabricGroup === 'Lace', swatch: '#D9DAD5' });
-      S.newFabricName = '';
+      var n = S.newFabricName.trim(), g = S.addingIn; if (!n || g == null) return;
+      snapshot(n + ' added to ' + g);
+      S.fabrics.push({ id: n.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now(), name: n, group: g, sheer: !!S.sheerDefault[g], swatch: '#D9DAD5' });
+      S.newFabricName = ''; focusNext = 'newFabricName';
     },
     sheer: function (d) { var f = fab(d.v); snapshot(f.name + ' updated'); fab(d.v).sheer = !f.sheer; },
     removeFabric: function (d) {
@@ -299,12 +322,20 @@ tbody tr:last-child td{border-bottom:0}
       f.values = f.values.filter(function (y) { return y !== d.v; });
     }
   };
-  var focusNext = null;
+  var focusNext = null, jumpTo = null;
   var INPUTS = {
     newGroupName: function (v) { S.newGroupName = v; }, newFabricName: function (v) { S.newFabricName = v; },
     newFabricGroup: function (v) { S.newFabricGroup = v; }, newFieldLabel: function (v) { S.newFieldLabel = v; },
     newFieldKind: function (v) { S.newFieldKind = v; }, newValue: function (v) { S.newValue = v; },
     q: function (v) { S.q = v; }, fq: function (v) { S.fq = v; },
+    groupName: function (v, el) {
+      var i = +el.dataset.v, old = S.groups[i];
+      if (v === old || S.groups.indexOf(v) >= 0) return;
+      S.groups[i] = v;
+      S.fabrics.forEach(function (f) { if (f.group === old) f.group = v; });
+      ['collapsed', 'sheerDefault'].forEach(function (k) { if (old in S[k]) { S[k][v] = S[k][old]; delete S[k][old]; } });
+      if (S.addingIn === old) S.addingIn = v;
+    },
     tplName: function (v) { var t = tpl(); if (t) t.name = v; },
     fieldLabel: function (v) { var f = fld(); if (f) f.label = v; },
     assign: function (v, el) {
@@ -321,32 +352,49 @@ tbody tr:last-child td{border-bottom:0}
   }
   var PLUS = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 2.5v9M2.5 7h9"/></svg>';
 
+  var CHEV = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.5 7 9l3.5-3.5"/></svg>';
+
   function viewFabrics() {
-    var groups = ['All'].concat(S.groups).map(function (g) {
-      var n = g === 'All' ? S.fabrics.length : S.fabrics.filter(function (f) { return f.group === g; }).length;
-      return '<button type="button" class="listbtn' + (S.activeGroup === g ? ' on' : '') + '" data-a="group" data-v="' + esc(g) + '"><span>' + esc(g === 'All' ? 'All fabrics' : g) + '</span><span class="n">' + n + '</span></button>';
+    var searching = !!S.fq.trim(), total = 0, groupsShown = 0;
+    var jump = S.groups.map(function (g, i) {
+      var n = S.fabrics.filter(function (f) { return f.group === g; }).length;
+      return '<button type="button" class="listbtn" data-a="jump" data-v="' + i + '"><span>' + esc(g || 'Untitled') + '</span><span class="n">' + n + '</span></button>';
     }).join('');
     var addGroup = S.addingGroup
       ? '<div class="stack" style="gap:8px;padding:4px"><label class="lbl" for="newGroupName">Group name</label><input class="field" id="newGroupName" data-i="newGroupName" value="' + esc(S.newGroupName) + '" placeholder="Velvet">' +
         '<div style="display:flex;gap:8px"><button type="button" class="btn md" style="flex:1" data-a="addGroup">Add</button><button type="button" class="btn md quiet" data-a="cancelAddGroup">Cancel</button></div></div>'
       : '<button type="button" class="btn md quiet" style="justify-content:flex-start" data-a="showAddGroup">' + PLUS + 'New group</button>';
-    var shown = S.fabrics.filter(function (f) { return (S.activeGroup === 'All' || f.group === S.activeGroup) && match(f.name, S.fq); });
-    var rows = shown.map(function (f) {
-      var n = usedIn(f.id);
-      return '<tr><td><span class="name">' + dot(f.swatch) + esc(f.name) + '</span></td><td class="meta">' + esc(f.group) + '</td>' +
-        '<td><button type="button" class="pill' + (f.sheer ? ' sheer' : '') + '" data-a="sheer" data-v="' + esc(f.id) + '" aria-label="' + esc(f.name) + ': ' + (f.sheer ? 'sheer' : 'not sheer') + ', change">' + (f.sheer ? 'Sheer' : 'Not sheer') + '</button></td>' +
-        '<td class="meta">' + (n ? plural(n, 'template') : 'Not used') + '</td>' +
-        '<td style="text-align:right"><button type="button" class="btn md quiet danger" data-a="removeFabric" data-v="' + esc(f.id) + '" aria-label="Remove ' + esc(f.name) + '">Remove</button></td></tr>';
+    var sections = S.groups.map(function (g, i) {
+      var inG = S.fabrics.filter(function (f) { return f.group === g; });
+      var vis = inG.filter(function (f) { return match(f.name, S.fq); });
+      if (searching && !vis.length) return '';
+      total += vis.length; groupsShown++;
+      var open = searching || !S.collapsed[g], sd = !!S.sheerDefault[g], label = esc(g || 'Untitled');
+      var rows = vis.map(function (f) {
+        var n = usedIn(f.id);
+        return '<tr><td><span class="name">' + dot(f.swatch) + esc(f.name) + '</span></td>' +
+          '<td><button type="button" class="pill' + (f.sheer ? ' sheer' : '') + '" data-a="sheer" data-v="' + esc(f.id) + '" aria-label="' + esc(f.name) + ': ' + (f.sheer ? 'sheer' : 'not sheer') + ', change">' + (f.sheer ? 'Sheer' : 'Not sheer') + '</button></td>' +
+          '<td class="meta">' + (n ? 'Used in ' + plural(n, 'template') : 'Not used') + '</td>' +
+          '<td style="text-align:right"><button type="button" class="btn md quiet danger" data-a="removeFabric" data-v="' + esc(f.id) + '" aria-label="Remove ' + esc(f.name) + '">Remove</button></td></tr>';
+      }).join('');
+      var head = '<div class="group-head' + (open ? '' : ' closed') + '">' +
+        '<button type="button" class="chev' + (open ? ' open' : '') + '" data-a="toggleCollapse" data-v="' + i + '" aria-expanded="' + open + '" aria-label="' + (open ? 'Collapse ' : 'Expand ') + label + '">' + CHEV + '</button>' +
+        '<label class="vh" for="gname-' + i + '">Group name</label><input class="group-title" id="gname-' + i + '" data-i="groupName" data-v="' + i + '" value="' + esc(g) + '" size="' + Math.max(g.length, 5) + '">' +
+        '<span class="count">' + plural(inG.length, 'fabric') + '</span><span class="spacer"></span>' +
+        '<button type="button" class="pill' + (sd ? ' sheer' : '') + '" data-a="sheerDefault" data-v="' + i + '" aria-label="New ' + label + ' fabrics start as ' + (sd ? 'sheer' : 'not sheer') + ', change">New fabrics: ' + (sd ? 'sheer' : 'not sheer') + '</button>' +
+        '<button type="button" class="btn md" data-a="showAddIn" data-v="' + i + '" aria-label="Add fabric to ' + label + '">' + PLUS + 'Add fabric</button></div>';
+      var form = S.addingIn === g ? '<div class="group-add"><div class="stack" style="flex:1 1 220px"><label class="lbl" for="newFabricName">New ' + label + ' fabric</label><input class="field" id="newFabricName" data-i="newFabricName" value="' + esc(S.newFabricName) + '" placeholder="Fabric name"></div>' +
+        '<button type="button" class="btn primary" data-a="addFabric">Add</button><button type="button" class="btn quiet" data-a="cancelAddIn">Done</button></div>' : '';
+      var body = !open ? '' : form + (vis.length
+        ? '<div class="tbl-scroll"><table><thead><tr><th scope="col">Fabric</th><th scope="col">Sheer</th><th scope="col">Used in</th><th scope="col">Actions</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+        : '<p class="empty">' + (inG.length ? 'No fabrics match.' : 'No fabrics in this group yet.') + '</p>');
+      return '<div class="tbl-wrap group" id="grp-' + i + '">' + head + body + '</div>';
     }).join('');
-    return '<section class="page" aria-label="Fabrics">' + pageHead('Fabrics', 'Type each fabric once. Templates pick from this list, so a name is never retyped.') +
-      '<div class="row"><div class="card tight side"><p class="overline side-label">Groups</p>' + groups + '<hr class="rule">' + addGroup + '</div>' +
-      '<div class="main"><div class="card"><div class="card-head"><h2 class="card-title">Add a fabric</h2></div><div class="form">' +
-      '<div class="stack grow2"><label class="lbl" for="newFabricName">Name</label><input class="field" id="newFabricName" data-i="newFabricName" value="' + esc(S.newFabricName) + '" placeholder="Plum Mesh"></div>' +
-      '<div class="stack grow1"><label class="lbl" for="newFabricGroup">Group</label><select class="field" id="newFabricGroup" data-i="newFabricGroup">' + opts(S.groups.map(function (g) { return [g, g]; }), S.newFabricGroup) + '</select></div>' +
-      '<button type="button" class="btn primary" data-a="addFabric">Add fabric</button></div></div>' +
-      '<div class="tbl-wrap"><div class="tbl-bar"><label class="vh" for="fq">Search fabrics</label><input class="field search" id="fq" data-i="fq" value="' + esc(S.fq) + '" placeholder="Search fabrics"><span class="meta">' + plural(shown.length, 'fabric') + (S.activeGroup === 'All' ? '' : ' in ' + esc(S.activeGroup)) + '</span></div>' +
-      (shown.length ? '<div class="tbl-scroll"><table><thead><tr><th scope="col">Fabric</th><th scope="col">Group</th><th scope="col">Sheer</th><th scope="col">Used in</th><th scope="col"><span class="vh">Actions</span></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
-        : '<p class="empty">No fabrics match.</p>') + '</div></div></div></section>';
+    return '<section class="page" aria-label="Fabrics">' + pageHead('Fabrics', 'Every fabric belongs to a group. Type it once here, and templates pick from these groups.') +
+      '<div class="row"><div class="card tight side sticky"><p class="overline side-label">Jump to group</p>' + jump + '<hr class="rule">' + addGroup + '</div>' +
+      '<div class="main" style="gap:20px"><div class="toolbar"><label class="vh" for="fq">Search fabrics</label><input class="field search" id="fq" data-i="fq" value="' + esc(S.fq) + '" placeholder="Search all fabrics">' +
+      '<span class="meta">' + plural(total, 'fabric') + ' in ' + plural(groupsShown, 'group') + '</span></div>' +
+      (sections || '<div class="tbl-wrap"><p class="empty">No fabrics match.</p></div>') + '</div></div></section>';
   }
 
   function viewTemplates() {
@@ -457,6 +505,11 @@ tbody tr:last-child td{border-bottom:0}
         else if (keep && keep.a != null && el.setSelectionRange) { try { el.setSelectionRange(keep.a, keep.b); } catch (e) {} }
       }
     }
+    if (jumpTo) {
+      var sec = document.getElementById(jumpTo); jumpTo = null;
+      var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (sec) sec.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+    }
   }
 
   app.addEventListener('click', function (e) {
@@ -480,7 +533,7 @@ tbody tr:last-child td{border-bottom:0}
       var a = { newGroupName: 'addGroup', newFabricName: 'addFabric', newFieldLabel: 'addField', newValue: 'addValue' }[i];
       if (a) { A[a]({}); render(); }
     } else if (e.key === 'Escape') {
-      var c = { newGroupName: 'cancelAddGroup', newFieldLabel: 'cancelAddField' }[i];
+      var c = { newGroupName: 'cancelAddGroup', newFieldLabel: 'cancelAddField', newFabricName: 'cancelAddIn' }[i];
       if (c) { A[c]({}); render(); }
     }
   });
