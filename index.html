@@ -245,7 +245,7 @@ tbody tr:last-child td{border-bottom:0}
   function fab(id) { for (var i = 0; i < S.fabrics.length; i++) if (S.fabrics[i].id === id) return S.fabrics[i]; return null; }
   function tpl() { return S.templates.filter(function (t) { return t.id === S.selTemplate; })[0] || S.templates[0] || null; }
   function fld() { var t = tpl(); if (!t) return null; return t.fields.filter(function (f) { return f.id === S.selField; })[0] || null; }
-  // One order everywhere: the Fabrics screen, the template picker and the shopper's dropdown.
+  // The owner's sort: applies to the Fabrics screen and the template picker only.
   function sorted(list) {
     var l = list.slice();
     if (S.sort === 'az') l.sort(function (a, b) { return a.name.localeCompare(b.name); });
@@ -481,7 +481,8 @@ tbody tr:last-child td{border-bottom:0}
     var shopper = !t || !t.fields.length ? '<p class="meta">Add a field to see the preview.</p>' : t.fields.map(function (x, i) {
       var inner = '<option value="">Please choose one</option>';
       if (x.kind === 'fabric') inner += S.groups.map(function (g) {
-        var o = sorted(S.fabrics.filter(function (y) { return y.group === g && x.fabricIds.indexOf(y.id) >= 0; }));
+        // Shoppers always get A to Z within each group, whatever the Fabrics screen is sorted by.
+        var o = S.fabrics.filter(function (y) { return y.group === g && x.fabricIds.indexOf(y.id) >= 0; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
         return o.length ? '<optgroup label="' + esc(g) + '">' + o.map(function (y) { return '<option>' + esc(y.name) + '</option>'; }).join('') + '</optgroup>' : '';
       }).join('');
       else inner += x.values.map(function (v) { return '<option>' + esc(v) + '</option>'; }).join('');
@@ -506,7 +507,7 @@ tbody tr:last-child td{border-bottom:0}
       '<div class="stack" style="gap:12px"><p class="overline">First, the Shopify variants</p>' + VARIANTS.map(function (v, i) {
         return '<div class="stack"><label for="sv' + i + '">' + v[0] + '</label><select id="sv' + i + '" disabled><option>' + v[1] + '</option></select></div>';
       }).join('') + '</div>' +
-      '<div class="stack" style="gap:12px"><p class="overline">Then this template\'s fields, in your order</p>' + shopper + '</div>' +
+      '<div class="stack" style="gap:12px"><p class="overline">Then this template\'s fields, in your order</p>' + shopper + '<p class="meta">Choices are listed A to Z within each group.</p></div>' +
       (order ? '<hr class="rule"><div class="stack" style="gap:10px"><h3 class="section-title">On the order</h3><dl class="order"><dt>Variant</dt><dd>' + VARIANTS.map(function (v) { return v[1]; }).join(' / ') + '</dd>' + order + '</dl></div>' : '') + '</div></div></div></section>';
   }
 
