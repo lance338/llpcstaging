@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
 :root{
-  --accent:#1F7A52;--accent-ink:#17603F;--accent-soft:color-mix(in srgb,var(--accent) 7%,#fff);--accent-ring:color-mix(in srgb,var(--accent) 22%,transparent);
+  --accent:#15803D;--accent-ink:#166534;--accent-soft:color-mix(in srgb,var(--accent) 7%,#fff);--accent-ring:color-mix(in srgb,var(--accent) 22%,transparent);
   --ink:#17181A;--ink-2:#3A3D42;--muted:#5D6068;--line:rgba(23,24,26,.09);--line-strong:rgba(23,24,26,.16);--soft:rgba(23,24,26,.06);
   --ground:#F6F6F3;--surface:#fff;--sunk:#EDEDE9;
   --r-card:16px;--r-ctl:10px;
@@ -143,11 +143,16 @@ tbody tr:last-child td{border-bottom:0}
 
 .tplbtn{min-height:56px;padding:9px 12px;border-radius:12px;border:1px solid transparent;background:transparent;display:flex;flex-direction:column;gap:1px;text-align:left;width:100%}
 .tplbtn:hover{background:rgba(23,24,26,.04)}
-.tplbtn.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 3px var(--accent-ring)}
+.tplbtn{position:relative}
+.tplbtn.on{border-color:var(--accent);background:var(--surface);box-shadow:inset 0 0 0 1px var(--accent),0 1px 2px rgba(23,24,26,.06);padding-right:40px}
+.tplbtn.on:hover{background:var(--surface)}
+.tplbtn.on::after{content:"";position:absolute;right:12px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.2 9.4l2.5 2.5 5-5.3'/%3E%3C/svg%3E") center/18px no-repeat}
 .tplbtn b{font-size:14px;font-weight:600}
 .fieldcard{display:flex;align-items:stretch;border-radius:12px;border:1px solid var(--line);background:var(--surface);user-select:none;-webkit-user-select:none;transition:border-color .15s var(--ease),box-shadow .15s var(--ease),opacity .15s var(--ease),background-color .15s var(--ease)}
 .fieldcard:hover{border-color:rgba(23,24,26,.24)}
-.fieldcard.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 3px var(--accent-ring)}
+.fieldcard.on{border-color:var(--accent);background:var(--surface);box-shadow:inset 0 0 0 1px var(--accent),0 2px 8px -2px rgba(23,24,26,.12)}
+.fieldcard.on .grip{color:var(--accent)}
+.fieldcard.on .ttl b{color:var(--accent-ink)}
 .fieldcard.dragging{opacity:.4}
 .fieldcard.drop-before{box-shadow:0 -4px 0 -1px var(--accent)}
 .fieldcard.drop-after{box-shadow:0 4px 0 -1px var(--accent)}
@@ -166,7 +171,6 @@ body.reordering,body.reordering *{cursor:grabbing!important}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 5px;border-radius:999px;background:rgba(23,24,26,.05);font-size:12px;color:var(--ink-2)}
 .chip.plain{padding-left:9px}
-.fieldcard.on .chip{background:rgba(255,255,255,.75)}
 
 .ghead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
@@ -537,7 +541,7 @@ body.reordering,body.reordering *{cursor:grabbing!important}
     }).join('');
     var view = S.screen === 'fabrics' ? viewFabrics() : S.screen === 'products' ? viewProducts() : viewTemplates();
     if (S.screen !== lastScreen) { view = view.replace('<section class="page"', '<section class="page enter"'); lastScreen = S.screen; }
-    var toast = S.lastAction ? '<span class="toast' + (S.lastAction !== lastToast ? ' new' : '') + '"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#1F7A52" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5l2.6 2.6L11 4.5"/></svg>' + esc(S.lastAction) + '</span>' : '';
+    var toast = S.lastAction ? '<span class="toast' + (S.lastAction !== lastToast ? ' new' : '') + '"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5l2.6 2.6L11 4.5"/></svg>' + esc(S.lastAction) + '</span>' : '';
     lastToast = S.lastAction;
     app.innerHTML = '<header><div class="brand"><span class="mark" aria-hidden="true">L</span><span class="brand-name">Customizer</span><span class="demo-tag" title="Sample data. Nothing is saved, and reloading resets it.">Demo, nothing is saved</span></div>' +
       '<div class="head-actions"><span aria-live="polite">' + toast + '</span><button type="button" class="btn md" data-a="undo"' + (S.history.length ? '' : ' disabled') + '>Undo</button></div></header>' +
