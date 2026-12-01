@@ -414,7 +414,6 @@ body.reordering,body.reordering *{cursor:grabbing!important}
       var rows = vis.map(function (f) {
         var n = usedIn(f.id);
         return '<tr><td><span class="name">' + dot(f.swatch) + esc(f.name) + '</span></td>' +
-          '<td><button type="button" class="pill' + (f.sheer ? ' sheer' : '') + '" data-a="sheer" data-v="' + esc(f.id) + '" aria-label="' + esc(f.name) + ': ' + (f.sheer ? 'sheer' : 'not sheer') + ', change">' + (f.sheer ? 'Sheer' : 'Not sheer') + '</button></td>' +
           '<td class="meta">' + (n ? 'Used in ' + plural(n, 'template') : 'Not used') + '</td>' +
           '<td style="text-align:right"><button type="button" class="btn md quiet danger" data-a="removeFabric" data-v="' + esc(f.id) + '" aria-label="Remove ' + esc(f.name) + '">Remove</button></td></tr>';
       }).join('');
@@ -422,12 +421,11 @@ body.reordering,body.reordering *{cursor:grabbing!important}
         '<button type="button" class="chev' + (open ? ' open' : '') + '" data-a="toggleCollapse" data-v="' + i + '" aria-expanded="' + open + '" aria-label="' + (open ? 'Collapse ' : 'Expand ') + label + '">' + CHEV + '</button>' +
         '<label class="vh" for="gname-' + i + '">Group name</label><input class="group-title" id="gname-' + i + '" data-i="groupName" data-v="' + i + '" value="' + esc(g) + '" size="' + Math.max(g.length, 5) + '">' +
         '<span class="count">' + plural(inG.length, 'fabric') + '</span><span class="spacer"></span>' +
-        '<button type="button" class="pill' + (sd ? ' sheer' : '') + '" data-a="sheerDefault" data-v="' + i + '" aria-label="New ' + label + ' fabrics start as ' + (sd ? 'sheer' : 'not sheer') + ', change">New fabrics: ' + (sd ? 'sheer' : 'not sheer') + '</button>' +
         '<button type="button" class="btn md" data-a="showAddIn" data-v="' + i + '" aria-label="Add fabric to ' + label + '">' + PLUS + 'Add fabric</button></div>';
       var form = S.addingIn === g ? '<div class="group-add"><div class="stack" style="flex:1 1 220px"><label class="lbl" for="newFabricName">New ' + label + ' fabric</label><input class="field" id="newFabricName" data-i="newFabricName" value="' + esc(S.newFabricName) + '" placeholder="Fabric name"></div>' +
         '<button type="button" class="btn primary" data-a="addFabric">Add</button><button type="button" class="btn quiet" data-a="cancelAddIn">Done</button></div>' : '';
       var body = !open ? '' : form + (vis.length
-        ? '<div class="tbl-scroll"><table><thead><tr><th scope="col">Fabric</th><th scope="col">Sheer</th><th scope="col">Used in</th><th scope="col">Actions</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+        ? '<div class="tbl-scroll"><table><thead><tr><th scope="col">Fabric</th><th scope="col">Used in</th><th scope="col">Actions</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
         : '<p class="empty">' + (inG.length ? 'No fabrics match.' : 'No fabrics in this group yet.') + '</p>');
       return '<div class="tbl-wrap group" id="grp-' + i + '">' + head + body + '</div>';
     }).join('');
