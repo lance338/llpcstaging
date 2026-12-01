@@ -148,6 +148,14 @@ tbody tr:last-child td{border-bottom:0}
 .fieldbtn{padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:grid;grid-template-columns:24px minmax(0,1fr);gap:4px 12px;text-align:left;width:100%}
 .fieldbtn:hover{border-color:rgba(23,24,26,.24)}
 .fieldbtn.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 3px var(--accent-ring)}
+.fieldrow{display:flex;gap:6px;align-items:stretch}
+.fieldrow .fieldbtn{flex:1;min-width:0}
+.move{display:flex;flex-direction:column;justify-content:center;gap:4px}
+.move button{width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink-2);display:grid;place-items:center}
+.move button:hover:not(:disabled){border-color:rgba(23,24,26,.3);background:#FAFAF8}
+.move button:disabled{opacity:.3}
+.move .down svg{transform:rotate(180deg)}
+.shop select:disabled{opacity:1;color:var(--muted);background-color:#F1F1EE;border-color:var(--line-strong)}
 .idx{width:24px;height:24px;border-radius:8px;background:var(--sunk);font-size:12px;font-weight:600;color:var(--muted);display:grid;place-items:center;font-variant-numeric:tabular-nums}
 .fieldbtn.on .idx{background:var(--accent);color:#fff}
 .fieldbtn .ttl{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
@@ -301,6 +309,12 @@ tbody tr:last-child td{border-bottom:0}
       var id = 't-' + Date.now(); S.templates.push({ id: id, name: 'Untitled template', fields: [] }); S.selTemplate = id; S.selField = null; S.addingField = true; focusNext = 'tplName';
     },
     pickField: function (d) { S.selField = d.v; S.q = ''; },
+    moveField: function (d) {
+      var t = tpl(), i = t.fields.map(function (x) { return x.id; }).indexOf(d.v), j = i + (+d.dir);
+      if (i < 0 || j < 0 || j >= t.fields.length) return;
+      snapshot(t.fields[i].label + ' moved ' + (+d.dir < 0 ? 'up' : 'down'));
+      var m = t.fields.splice(i, 1)[0]; t.fields.splice(j, 0, m);
+    },
     showAddField: function () { S.addingField = true; focusNext = 'newFieldLabel'; },
     cancelAddField: function () { S.addingField = false; S.newFieldLabel = ''; },
     addField: function () {
@@ -367,7 +381,10 @@ tbody tr:last-child td{border-bottom:0}
   }
   var PLUS = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 2.5v9M2.5 7h9"/></svg>';
 
-  var CHEV = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.5 7 9l3.5-3.5"/></svg>';
+  // Managed in Shopify, not here. Shown so the preview matches the real product page.
+  var VARIANTS = [['Lining', 'Bust Lining (Included)'], ['Sleeves', 'No Sleeves'], ['Production Timeline', 'Standard']];
+  var ARROW = '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10V2M2.5 5.5 6 2l3.5 3.5"/></svg>';
+  var CHEV ='<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.5 7 9l3.5-3.5"/></svg>';
 
   function viewFabrics() {
     var searching = !!S.fq.trim(), total = 0, groupsShown = 0;
@@ -423,8 +440,10 @@ tbody tr:last-child td{border-bottom:0}
       var all = x.kind === 'fabric' ? x.fabricIds.map(fab).filter(Boolean).map(function (y) { return [y.name, y.swatch]; }) : x.values.map(function (v) { return [v, null]; });
       var chips = all.slice(0, 5).map(function (c) { return '<span class="chip' + (c[1] ? '' : ' plain') + '">' + (c[1] ? dot(c[1], 'xs') : '') + esc(c[0]) + '</span>'; }).join('');
       var more = all.length > 5 ? '<span class="meta" style="font-size:12px">+' + (all.length - 5) + ' more</span>' : (all.length ? '' : '<span class="meta" style="font-size:12px">No choices yet</span>');
-      return '<button type="button" class="fieldbtn' + (f && x.id === f.id ? ' on' : '') + '" data-a="pickField" data-v="' + esc(x.id) + '"><span class="idx">' + (i + 1) + '</span>' +
-        '<span class="ttl"><b>' + esc(x.label || 'Untitled') + '</b><span class="meta">' + plural(all.length, 'choice') + '</span></span><span class="chips">' + chips + more + '</span></button>';
+      var mv = '<div class="move"><button type="button" id="up-' + esc(x.id) + '" data-a="moveField" data-v="' + esc(x.id) + '" data-dir="-1"' + (i === 0 ? ' disabled' : '') + ' aria-label="Move ' + esc(x.label) + ' up">' + ARROW + '</button>' +
+        '<button type="button" class="down" id="down-' + esc(x.id) + '" data-a="moveField" data-v="' + esc(x.id) + '" data-dir="1"' + (i === t.fields.length - 1 ? ' disabled' : '') + ' aria-label="Move ' + esc(x.label) + ' down">' + ARROW + '</button></div>';
+      return '<div class="fieldrow"><button type="button" class="fieldbtn' + (f && x.id === f.id ? ' on' : '') + '" data-a="pickField" data-v="' + esc(x.id) + '"><span class="idx">' + (i + 1) + '</span>' +
+        '<span class="ttl"><b>' + esc(x.label || 'Untitled') + '</b><span class="meta">' + plural(all.length, 'choice') + '</span></span><span class="chips">' + chips + more + '</span></button>' + mv + '</div>';
     }).join('');
     var addField = S.addingField
       ? '<div class="card sunk" style="padding:14px;gap:12px"><div class="form"><div class="stack grow2"><label class="lbl" for="newFieldLabel">Label shoppers see</label><input class="field" id="newFieldLabel" data-i="newFieldLabel" value="' + esc(S.newFieldLabel) + '" placeholder="Trim Color"></div>' +
@@ -480,11 +499,15 @@ tbody tr:last-child td{border-bottom:0}
       '<div class="row"><div class="card tight side"><p class="overline side-label">All templates</p>' + list + '</div>' +
       '<div class="card" style="flex:1 1 380px;min-width:0"><div class="card-head"><label class="overline" for="tplName">Template</label>' +
       '<input class="title-input" id="tplName" data-i="tplName" value="' + esc(t ? t.name : '') + '"><p class="meta">' + plural(t ? t.fields.length : 0, 'field') + ' · used on ' + plural(pcount, 'product') + '</p></div><hr class="rule">' +
-      '<div class="card-head"><h2 class="section-title">Fields</h2><p class="meta">Shown to shoppers in this order. The label also prints on the order.</p></div>' +
+      '<div class="card-head"><h2 class="section-title">Fields</h2><p class="meta">Shoppers see these top to bottom, after the Shopify variants. Use the arrows to reorder. The label also prints on the order.</p></div>' +
       '<div class="stack" style="gap:8px">' + fields + addField + '</div></div>' +
       '<div class="col">' + picker +
-      '<div class="card sunk shop"><div class="card-head"><p class="overline live">Live preview</p><h2 class="card-title">What the shopper sees</h2></div><div class="stack" style="gap:12px">' + shopper + '</div>' +
-      (order ? '<hr class="rule"><div class="stack" style="gap:10px"><h3 class="section-title">On the order</h3><dl class="order">' + order + '</dl></div>' : '') + '</div></div></div></section>';
+      '<div class="card sunk shop"><div class="card-head"><p class="overline live">Live preview</p><h2 class="card-title">What the shopper sees</h2></div>' +
+      '<div class="stack" style="gap:12px"><p class="overline">First, the Shopify variants</p>' + VARIANTS.map(function (v, i) {
+        return '<div class="stack"><label for="sv' + i + '">' + v[0] + '</label><select id="sv' + i + '" disabled><option>' + v[1] + '</option></select></div>';
+      }).join('') + '</div>' +
+      '<div class="stack" style="gap:12px"><p class="overline">Then this template\'s fields, in your order</p>' + shopper + '</div>' +
+      (order ? '<hr class="rule"><div class="stack" style="gap:10px"><h3 class="section-title">On the order</h3><dl class="order"><dt>Variant</dt><dd>' + VARIANTS.map(function (v) { return v[1]; }).join(' / ') + '</dd>' + order + '</dl></div>' : '') + '</div></div></div></section>';
   }
 
   function viewProducts() {
