@@ -38,7 +38,7 @@ h1,h2,h3,p,dl,dd{margin:0}
 .overline.live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
 label.lbl{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0}
 
-.wrap{max-width:1240px;margin:0 auto;padding:0 32px 72px;display:flex;flex-direction:column;gap:28px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px 72px;display:flex;flex-direction:column;gap:20px}
 header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:14px 32px;margin:0 -32px;background:color-mix(in srgb,var(--ground) 82%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:12px}
 .mark{width:32px;height:32px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
@@ -46,10 +46,17 @@ header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:c
 .head-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .toast{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 12px 0 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:13px;color:var(--ink-2)}
 .toast.new{animation:pop .25s var(--ease)}
-nav{display:inline-flex;gap:2px;padding:4px;border-radius:14px;background:var(--sunk)}
-.tab{min-height:36px;padding:0 16px;border:0;border-radius:10px;background:transparent;font-size:14px;font-weight:600;color:var(--muted)}
-.tab:hover{color:var(--ink)}
-.tab[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(23,24,26,.08),0 0 0 1px var(--line)}
+nav{display:flex;gap:28px;border-bottom:1px solid var(--line-strong);overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+.tab{min-height:48px;padding:0 2px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:transparent;font-size:16px;font-weight:600;letter-spacing:-.01em;color:var(--muted);display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.tab:hover{color:var(--ink);border-bottom-color:var(--line-strong)}
+.tab:active:not(:disabled){transform:none}
+.tab .n{font-size:12px;font-weight:600;min-width:22px;padding:2px 7px;border-radius:999px;background:var(--sunk);color:var(--muted);font-variant-numeric:tabular-nums;text-align:center;letter-spacing:0}
+.tab[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tab[aria-current="page"] .n{background:var(--accent-soft);color:var(--accent-ink)}
+.sortbox{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap}
+.sortbox .field{width:auto;min-width:170px}
+.sortbox .meta{margin-right:8px}
 
 .page{display:flex;flex-direction:column;gap:24px}
 .enter{animation:rise .32s var(--ease)}
@@ -175,7 +182,7 @@ tbody tr:last-child td{border-bottom:0}
 .vh{position:absolute;left:-9999px}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
-@media (max-width:640px){.wrap{padding:0 16px 48px;gap:20px}header{padding:12px 16px;margin:0 -16px}.side{flex:1 1 100%}.checks{grid-template-columns:1fr}nav{width:100%}.tab{flex:1;padding:0 8px}.page-title{font-size:24px}.tbl-bar .field{max-width:none}}
+@media (max-width:640px){.wrap{padding:0 16px 48px;gap:20px}header{padding:12px 16px;margin:0 -16px}.side{flex:1 1 100%}.checks{grid-template-columns:1fr}nav{gap:20px}.tab{font-size:15px}.page-title{font-size:24px}.tbl-bar .field{max-width:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -195,7 +202,7 @@ tbody tr:last-child td{border-bottom:0}
       ['black-lace', 'Black Lace', 'Lace', 1, '#2A2B2F'], ['white-lace', 'White Lace', 'Lace', 1, '#FAFAF7'], ['dusty-rose-lace', 'Dusty Rose Lace', 'Lace', 1, '#D3A9AE'],
       ['noir-antoinette', 'Noir Antoinette', 'Prints', 0, '#2B2630'], ['blue-antoinette', 'Blue Antoinette', 'Prints', 0, '#7E9CC4'], ['black-cloud', 'Black Cloud', 'Prints', 0, '#3A3B42'],
       ['white-swan', 'White Swan', 'Prints', 0, '#ECECE6'], ['aloe-teacup', 'Aloe Teacup', 'Prints', 0, '#A9C4AE'], ['ladybug', 'Ladybug', 'Prints', 0, '#C8402F']
-    ].map(function (f) { return { id: f[0], name: f[1], group: f[2], sheer: !!f[3], swatch: f[4] }; }),
+    ].map(function (f, i) { return { id: f[0], name: f[1], group: f[2], sheer: !!f[3], swatch: f[4], seq: i }; }),
     templates: [],
     products: [
       { id: 'p1', name: 'Dart Custom Made to Order', templateId: 't-dart' },
@@ -208,7 +215,7 @@ tbody tr:last-child td{border-bottom:0}
     selTemplate: 't-dart', selField: 'f4',
     newFabricName: '', newFabricGroup: 'Spandex', newGroupName: '', newFieldLabel: '', newFieldKind: 'fabric', newValue: '',
     q: '', fq: '', addingField: false, addingGroup: false,
-    collapsed: {}, addingIn: null, sheerDefault: { Mesh: true, Lace: true },
+    collapsed: {}, addingIn: null, sheerDefault: { Mesh: true, Lace: true }, sort: 'oldest',
     history: [], lastAction: ''
   };
   var SP = ['black', 'white', 'navy', 'burgundy', 'plum', 'dusty-rose', 'aloe', 'emerald'];
@@ -230,6 +237,14 @@ tbody tr:last-child td{border-bottom:0}
   function fab(id) { for (var i = 0; i < S.fabrics.length; i++) if (S.fabrics[i].id === id) return S.fabrics[i]; return null; }
   function tpl() { return S.templates.filter(function (t) { return t.id === S.selTemplate; })[0] || S.templates[0] || null; }
   function fld() { var t = tpl(); if (!t) return null; return t.fields.filter(function (f) { return f.id === S.selField; })[0] || null; }
+  // One order everywhere: the Fabrics screen, the template picker and the shopper's dropdown.
+  function sorted(list) {
+    var l = list.slice();
+    if (S.sort === 'az') l.sort(function (a, b) { return a.name.localeCompare(b.name); });
+    else if (S.sort === 'newest') l.sort(function (a, b) { return b.seq - a.seq; });
+    else l.sort(function (a, b) { return a.seq - b.seq; });
+    return l;
+  }
   function match(name, q) { return !q.trim() || name.toLowerCase().indexOf(q.trim().toLowerCase()) >= 0; }
   function snapshot(msg) {
     S.history.push(JSON.stringify({ fabrics: S.fabrics, groups: S.groups, sheerDefault: S.sheerDefault, templates: S.templates, products: S.products, selTemplate: S.selTemplate, selField: S.selField }));
@@ -262,7 +277,7 @@ tbody tr:last-child td{border-bottom:0}
     addFabric: function () {
       var n = S.newFabricName.trim(), g = S.addingIn; if (!n || g == null) return;
       snapshot(n + ' added to ' + g);
-      S.fabrics.push({ id: n.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now(), name: n, group: g, sheer: !!S.sheerDefault[g], swatch: '#D9DAD5' });
+      S.fabrics.push({ id: n.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now(), name: n, group: g, sheer: !!S.sheerDefault[g], swatch: '#D9DAD5', seq: Date.now() });
       S.newFabricName = ''; focusNext = 'newFabricName';
     },
     sheer: function (d) { var f = fab(d.v); snapshot(f.name + ' updated'); fab(d.v).sheer = !f.sheer; },
@@ -327,7 +342,7 @@ tbody tr:last-child td{border-bottom:0}
     newGroupName: function (v) { S.newGroupName = v; }, newFabricName: function (v) { S.newFabricName = v; },
     newFabricGroup: function (v) { S.newFabricGroup = v; }, newFieldLabel: function (v) { S.newFieldLabel = v; },
     newFieldKind: function (v) { S.newFieldKind = v; }, newValue: function (v) { S.newValue = v; },
-    q: function (v) { S.q = v; }, fq: function (v) { S.fq = v; },
+    q: function (v) { S.q = v; }, fq: function (v) { S.fq = v; }, sort: function (v) { S.sort = v; },
     groupName: function (v, el) {
       var i = +el.dataset.v, old = S.groups[i];
       if (v === old || S.groups.indexOf(v) >= 0) return;
@@ -365,7 +380,7 @@ tbody tr:last-child td{border-bottom:0}
         '<div style="display:flex;gap:8px"><button type="button" class="btn md" style="flex:1" data-a="addGroup">Add</button><button type="button" class="btn md quiet" data-a="cancelAddGroup">Cancel</button></div></div>'
       : '<button type="button" class="btn md quiet" style="justify-content:flex-start" data-a="showAddGroup">' + PLUS + 'New group</button>';
     var sections = S.groups.map(function (g, i) {
-      var inG = S.fabrics.filter(function (f) { return f.group === g; });
+      var inG = sorted(S.fabrics.filter(function (f) { return f.group === g; }));
       var vis = inG.filter(function (f) { return match(f.name, S.fq); });
       if (searching && !vis.length) return '';
       total += vis.length; groupsShown++;
@@ -393,7 +408,8 @@ tbody tr:last-child td{border-bottom:0}
     return '<section class="page" aria-label="Fabrics">' + pageHead('Fabrics', 'Every fabric belongs to a group. Type it once here, and templates pick from these groups.') +
       '<div class="row"><div class="card tight side sticky"><p class="overline side-label">Jump to group</p>' + jump + '<hr class="rule">' + addGroup + '</div>' +
       '<div class="main" style="gap:20px"><div class="toolbar"><label class="vh" for="fq">Search fabrics</label><input class="field search" id="fq" data-i="fq" value="' + esc(S.fq) + '" placeholder="Search all fabrics">' +
-      '<span class="meta">' + plural(total, 'fabric') + ' in ' + plural(groupsShown, 'group') + '</span></div>' +
+      '<div class="sortbox"><span class="meta">' + plural(total, 'fabric') + ' in ' + plural(groupsShown, 'group') + '</span><label class="lbl" for="sort">Sort each group by</label><select class="field" id="sort" data-i="sort">' +
+      opts([['oldest', 'Oldest first'], ['newest', 'Newest first'], ['az', 'Name, A to Z']], S.sort) + '</select></div></div>' +
       (sections || '<div class="tbl-wrap"><p class="empty">No fabrics match.</p></div>') + '</div></div></section>';
   }
 
@@ -422,7 +438,7 @@ tbody tr:last-child td{border-bottom:0}
       var n = f.kind === 'fabric' ? f.fabricIds.filter(fab).length : f.values.length, body;
       if (f.kind === 'fabric') {
         var groupsHtml = S.groups.map(function (g) {
-          var inG = S.fabrics.filter(function (x) { return x.group === g; }); if (!inG.length) return '';
+          var inG = sorted(S.fabrics.filter(function (x) { return x.group === g; })); if (!inG.length) return '';
           var vis = inG.filter(function (x) { return match(x.name, S.q); }); if (!vis.length) return '';
           var picked = inG.filter(function (x) { return f.fabricIds.indexOf(x.id) >= 0; }).length;
           return '<div class="stack"><div class="ghead"><h3 class="section-title">' + esc(g) + ' <span class="meta" style="font-weight:500">' + picked + ' of ' + inG.length + '</span></h3><span style="display:flex;gap:4px">' +
@@ -446,7 +462,7 @@ tbody tr:last-child td{border-bottom:0}
     var shopper = !t || !t.fields.length ? '<p class="meta">Add a field to see the preview.</p>' : t.fields.map(function (x, i) {
       var inner = '<option value="">Please choose one</option>';
       if (x.kind === 'fabric') inner += S.groups.map(function (g) {
-        var o = S.fabrics.filter(function (y) { return y.group === g && x.fabricIds.indexOf(y.id) >= 0; });
+        var o = sorted(S.fabrics.filter(function (y) { return y.group === g && x.fabricIds.indexOf(y.id) >= 0; }));
         return o.length ? '<optgroup label="' + esc(g) + '">' + o.map(function (y) { return '<option>' + esc(y.name) + '</option>'; }).join('') + '</optgroup>' : '';
       }).join('');
       else inner += x.values.map(function (v) { return '<option>' + esc(v) + '</option>'; }).join('');
@@ -486,16 +502,16 @@ tbody tr:last-child td{border-bottom:0}
 
   function render() {
     var act = document.activeElement, keep = act && act.id ? { id: act.id, a: act.selectionStart, b: act.selectionEnd } : null;
-    var tabs = [['templates', 'Templates'], ['fabrics', 'Fabrics'], ['products', 'Products']].map(function (t) {
-      return '<button type="button" class="tab" data-a="tab" data-v="' + t[0] + '"' + (S.screen === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + '</button>';
+    var tabs = [['templates', 'Templates', S.templates.length], ['fabrics', 'Fabrics', S.fabrics.length], ['products', 'Products', S.products.length]].map(function (t) {
+      return '<button type="button" class="tab" data-a="tab" data-v="' + t[0] + '"' + (S.screen === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + '<span class="n">' + t[2] + '</span></button>';
     }).join('');
     var view = S.screen === 'fabrics' ? viewFabrics() : S.screen === 'products' ? viewProducts() : viewTemplates();
     if (S.screen !== lastScreen) { view = view.replace('<section class="page"', '<section class="page enter"'); lastScreen = S.screen; }
     var toast = S.lastAction ? '<span class="toast' + (S.lastAction !== lastToast ? ' new' : '') + '"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#1F7A52" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5l2.6 2.6L11 4.5"/></svg>' + esc(S.lastAction) + '</span>' : '';
     lastToast = S.lastAction;
     app.innerHTML = '<header><div class="brand"><span class="mark" aria-hidden="true">L</span><span class="brand-name">Customizer</span><span class="demo-tag" title="Sample data. Nothing is saved, and reloading resets it.">Demo, nothing is saved</span></div>' +
-      '<nav aria-label="Sections">' + tabs + '</nav>' +
-      '<div class="head-actions"><span aria-live="polite">' + toast + '</span><button type="button" class="btn md" data-a="undo"' + (S.history.length ? '' : ' disabled') + '>Undo</button></div></header>' + view;
+      '<div class="head-actions"><span aria-live="polite">' + toast + '</span><button type="button" class="btn md" data-a="undo"' + (S.history.length ? '' : ' disabled') + '>Undo</button></div></header>' +
+      '<nav aria-label="Sections">' + tabs + '</nav>' + view;
     var target = focusNext || (keep && keep.id); focusNext = null;
     if (target) {
       var el = document.getElementById(target);
