@@ -9,25 +9,15 @@
 <style>
 @font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url("fonts/InterVariable.woff2") format("woff2")}
 :root{
-  --accent:#15803D;--accent-ink:#166534;--accent-soft:color-mix(in srgb,var(--accent) 7%,#fff);--accent-ring:color-mix(in srgb,var(--accent) 22%,transparent);
-  --ink:#17181A;--ink-2:#3A3D42;--muted:#5D6068;--line:rgba(23,24,26,.09);--line-strong:rgba(23,24,26,.16);--soft:rgba(23,24,26,.06);
-  --ground:#F6F6F3;--surface:#fff;--sunk:#EDEDE9;--tint:#FBFBF9;--hover:#FAFAF8;
-  --primary:var(--accent);--primary-hover:var(--accent-ink);--ok-bg:#DFF1E7;--ok-ink:#14553A;
-  --r-card:16px;--r-ctl:10px;
+  --accent:#0B8457;--accent-ink:#076A45;--accent-soft:color-mix(in srgb,var(--accent) 7%,#fff);--accent-ring:color-mix(in srgb,var(--accent) 22%,transparent);
+  --ink:#0E1116;--ink-2:#3A3D42;--muted:#5A6170;--line:rgba(23,24,26,.09);--line-strong:rgba(23,24,26,.16);--soft:rgba(23,24,26,.06);--control:#85888F;
+  --ground:#F5F6F8;--surface:#fff;--sunk:#E9EBEF;--tint:#FAFBFC;--hover:#F7F8FA;
+  --primary:#0E1116;--primary-hover:#2A2F3A;
+  --r-card:16px;--r-inner:12px;--r-ctl:8px;
   --shadow:0 1px 2px rgba(23,24,26,.04),0 8px 24px -12px rgba(23,24,26,.08);
   --ease:cubic-bezier(.2,.7,.2,1);
   --fs-display:24px;--fs-title:18px;--fs-lead:16px;--fs-body:14px;--fs-small:12px;
 }
-/* Colour schemes. Each one only swaps these settings; layout and type never change.
-   Every accent keeps white text readable on it (contrast 4.5:1 or better). */
-[data-theme="ink"]{--ground:#F5F6F8;--sunk:#E9EBEF;--tint:#FAFBFC;--hover:#F7F8FA;--ink:#0E1116;--muted:#5A6170;--accent:#0B8457;--accent-ink:#076A45;--primary:#0E1116;--primary-hover:#2A2F3A;--ok-bg:#DDF3E8;--ok-ink:#0A5C3D}
-[data-theme="berry"]{--ground:#FBF5F3;--sunk:#F2E7E3;--tint:#FDFAF9;--hover:#FBF7F5;--ink:#221518;--muted:#6B5A5D;--accent:#B4235A;--accent-ink:#8E1A46;--ok-bg:#F9E1EA;--ok-ink:#8E1A46}
-[data-theme="violet"]{--ground:#F6F5FB;--sunk:#EAE8F5;--tint:#FBFAFE;--hover:#F8F7FC;--ink:#17152B;--muted:#5E5B76;--accent:#5B3FD6;--accent-ink:#4429B0;--ok-bg:#E6E1FB;--ok-ink:#3B2496}
-[data-theme="cobalt"]{--ground:#F4F6FA;--sunk:#E6EAF2;--tint:#FAFBFD;--hover:#F6F8FB;--ink:#0F172A;--muted:#556079;--accent:#1D4ED8;--accent-ink:#1E40AF;--ok-bg:#DCE7FD;--ok-ink:#1E3A8A}
-.themes{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 8px 0 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
-.themes button{width:20px;height:20px;padding:0;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line-strong)}
-.themes button:hover{box-shadow:0 0 0 1px var(--ink)}
-.themes button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--ground);color:var(--ink);font-family:Inter,sans-serif;font-size:var(--fs-body);line-height:1.45;letter-spacing:-.006em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
@@ -62,7 +52,7 @@ label.lbl{font-size:var(--fs-small);font-weight:600;color:var(--muted);letter-sp
 .wrap{max-width:1240px;margin:0 auto;padding:0 32px 72px;display:flex;flex-direction:column;gap:20px}
 header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:16px 32px;margin:0 -32px;background:color-mix(in srgb,var(--ground) 82%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:12px}
-.mark{width:32px;height:32px;border-radius:10px;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:700;font-size:var(--fs-body);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.mark{width:32px;height:32px;border-radius:8px;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:700;font-size:var(--fs-body);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
 .demo-tag{font-size:var(--fs-small);font-weight:600;color:var(--muted);padding:4px 8px;border-radius:999px;background:var(--sunk)}
 .head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .toast{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 12px 0 8px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:var(--fs-small);color:var(--ink)}
@@ -74,7 +64,7 @@ nav::-webkit-scrollbar{display:none}
 .tab:active:not(:disabled){transform:none}
 .tab .n{font-size:var(--fs-small);font-weight:600;min-width:22px;padding:2px 8px;border-radius:999px;background:var(--sunk);color:var(--muted);font-variant-numeric:tabular-nums;text-align:center;letter-spacing:0}
 .tab[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
-.tab[aria-current="page"] .n{background:var(--accent-soft);color:var(--accent-ink)}
+.tab[aria-current="page"] .n{color:var(--ink)}
 .sortbox{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
 .sortbox .field{width:auto;min-width:170px}
 .sortbox .meta{margin-right:8px}
@@ -90,6 +80,7 @@ nav::-webkit-scrollbar{display:none}
 .card.sunk{background:var(--tint);box-shadow:none}
 .card-head{display:flex;flex-direction:column;gap:2px}
 .card-head.split{flex-direction:row;align-items:flex-start;justify-content:space-between;gap:12px}
+.card-head.split>.stack{flex:1;min-width:0}
 .side{flex:0 0 244px}
 .main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:16px}
 .col{flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:20px}
@@ -101,7 +92,7 @@ nav::-webkit-scrollbar{display:none}
 .btn.primary{border-color:transparent;background:var(--primary);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 1px 2px rgba(23,24,26,.12)}
 .btn.primary:hover:not(:disabled){background:var(--primary-hover);border-color:transparent}
 .btn.sm{min-height:32px;padding:0 8px;font-size:var(--fs-small);border-radius:8px}
-.btn.md{min-height:36px;padding:0 12px;font-size:var(--fs-body);border-radius:8px}
+.btn.md{min-height:32px;padding:0 12px;font-size:var(--fs-body);border-radius:8px}
 .btn.quiet{border-color:transparent;background:transparent;box-shadow:none;color:var(--ink)}
 .btn.quiet:hover:not(:disabled){background:rgba(23,24,26,.05);border-color:transparent}
 .btn.quiet.danger{color:#8A1F1F}
@@ -109,12 +100,12 @@ nav::-webkit-scrollbar{display:none}
 .btn.dashed{border-style:dashed;background:transparent;box-shadow:none;color:var(--ink);width:100%}
 .btn.dashed:hover:not(:disabled){background:var(--surface);border-style:solid}
 
-.field{min-height:44px;padding:0 12px;border:1px solid var(--line-strong);border-radius:var(--r-ctl);font-size:var(--fs-body);background:var(--surface);width:100%;transition:border-color .15s var(--ease),box-shadow .15s var(--ease)}
-.field:hover{border-color:rgba(23,24,26,.3)}
+.field{min-height:44px;padding:0 12px;border:1px solid var(--control);border-radius:var(--r-ctl);font-size:var(--fs-body);background:var(--surface);width:100%;transition:border-color .15s var(--ease),box-shadow .15s var(--ease)}
+.field:hover{border-color:var(--ink)}
 .field:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-ring)}
 .field::placeholder{color:#72757C}
 .field.search{padding-left:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%235D6068' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='M10.5 10.5 14 14'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:12px center}
-.title-input{font-size:var(--fs-title);font-weight:600;letter-spacing:-.02em;line-height:1.2;border:1px solid transparent;border-radius:10px;padding:8px 8px;margin:-8px -8px 0;width:calc(100% + 16px);background:transparent;transition:border-color .15s var(--ease),box-shadow .15s var(--ease),background-color .15s var(--ease)}
+.title-input{font-size:var(--fs-title);font-weight:600;letter-spacing:-.02em;line-height:1.2;border:1px solid transparent;border-radius:8px;padding:8px 8px;margin:-8px -8px 0;width:calc(100% + 16px);background:transparent;transition:border-color .15s var(--ease),box-shadow .15s var(--ease),background-color .15s var(--ease)}
 .title-input:hover{border-color:var(--line-strong)}
 .title-input:focus{outline:0;border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 4px var(--accent-ring)}
 select.field,.shop select{appearance:none;-webkit-appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%2317181A' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
@@ -145,9 +136,7 @@ select.field,.shop select{appearance:none;-webkit-appearance:none;padding-right:
 .group-title{font-size:var(--fs-title);font-weight:600;letter-spacing:-.01em;border:1px solid transparent;border-radius:8px;padding:4px 8px;margin-left:-8px;background:transparent;max-width:100%;transition:border-color .15s var(--ease),box-shadow .15s var(--ease),background-color .15s var(--ease)}
 .group-title:hover{border-color:var(--line-strong)}
 .group-title:focus{outline:0;border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 4px var(--accent-ring)}
-.group-add{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;padding:16px 16px;border-bottom:1px solid var(--soft);background:var(--accent-soft)}
-.group thead{position:absolute;left:-9999px}
-.group td:first-child{width:38%}
+.group-add{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;padding:16px 16px;border-bottom:1px solid var(--soft);background:var(--tint)}
 table{width:100%;border-collapse:collapse;font-size:var(--fs-body);min-width:580px}
 th{text-align:left;color:var(--muted);font-size:var(--fs-small);font-weight:600;padding:12px 16px 8px;border-bottom:1px solid var(--soft)}
 td{padding:8px 16px;border-bottom:1px solid var(--soft)}
@@ -156,10 +145,15 @@ tbody tr:hover{background:var(--hover)}
 tbody tr:last-child td{border-bottom:0}
 .dot{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(23,24,26,.18);flex:none;display:inline-block}
 .dot.s{width:14px;height:14px}.dot.xs{width:12px;height:12px}
-.name{display:inline-flex;align-items:center;gap:8px;font-weight:400}
-.pill{min-height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font-size:var(--fs-small);font-weight:600}
-.pill:hover{border-color:rgba(23,24,26,.3)}
-.pill.sheer{border-color:#E6C27A;background:#FFF4DC;color:#6B4200}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:8px;padding:16px;align-items:start}
+.tile{border:1px solid var(--line);border-radius:var(--r-inner);background:var(--surface);transition:border-color .15s var(--ease),box-shadow .15s var(--ease)}
+.tile:hover{border-color:rgba(14,17,22,.3)}
+.tile.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.tile-main{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 12px;border:0;background:transparent;border-radius:var(--r-inner);text-align:left;font-size:var(--fs-body)}
+.tile-main:active:not(:disabled){transform:none}
+.tile-main .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile-main .flag{font-size:var(--fs-small);color:var(--muted);white-space:nowrap}
+.tile-more{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 4px 12px}
 .empty{padding:24px 16px;text-align:center;color:var(--muted);font-size:var(--fs-body)}
 
 .tplbtn{min-height:56px;padding:8px 12px;border-radius:12px;border:1px solid transparent;background:transparent;display:flex;flex-direction:column;gap:1px;text-align:left;width:100%}
@@ -177,7 +171,7 @@ tbody tr:last-child td{border-bottom:0}
 .fieldcard.dragging{opacity:.4}
 .fieldcard.drop-before{box-shadow:0 -4px 0 -1px var(--accent)}
 .fieldcard.drop-after{box-shadow:0 4px 0 -1px var(--accent)}
-.grip{flex:none;width:30px;border:0;background:transparent;color:#A3A6AC;cursor:grab;display:grid;place-items:center;border-radius:11px 0 0 11px;touch-action:none}
+.grip{flex:none;width:30px;border:0;background:transparent;color:#767A82;cursor:grab;display:grid;place-items:center;border-radius:11px 0 0 11px;touch-action:none}
 .grip:hover,.fieldcard:hover .grip{color:var(--ink)}
 .grip:active:not(:disabled){transform:none}
 body.reordering,body.reordering *{cursor:grabbing!important}
@@ -198,26 +192,22 @@ body.reordering,body.reordering *{cursor:grabbing!important}
 .check{display:flex;align-items:center;gap:8px;min-height:38px;padding:0 8px;margin:0 -8px;border-radius:8px;font-size:var(--fs-body);cursor:pointer;transition:background-color .12s var(--ease)}
 .check:hover{background:rgba(23,24,26,.04)}
 .check input{width:15px;height:15px;accent-color:var(--accent);flex:none;margin:0}
-.val{display:inline-flex;align-items:center;gap:2px;padding:0 4px 0 12px;border-radius:999px;background:rgba(23,24,26,.05);font-size:var(--fs-body);min-height:36px}
-.val button{width:30px;height:30px;border:0;background:transparent;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+.val{display:inline-flex;align-items:center;gap:2px;padding:0 4px 0 12px;border-radius:999px;background:rgba(23,24,26,.05);font-size:var(--fs-body);min-height:32px}
+.val button{width:24px;height:24px;border:0;background:transparent;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
 .val button:hover{background:rgba(23,24,26,.08)}
-.count{display:inline-flex;align-items:center;min-height:24px;padding:0 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);font-size:var(--fs-small);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.count{display:inline-flex;align-items:center;min-height:24px;padding:0 8px;border-radius:999px;background:var(--sunk);color:var(--ink);font-size:var(--fs-small);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 
-.shop select{min-height:46px;padding-left:12px;border:1px solid var(--ink);border-radius:6px;font-size:var(--fs-lead);background-color:#fff;width:100%}
+.shop select{min-height:46px;padding-left:12px;border:1px solid var(--ink);border-radius:8px;font-size:var(--fs-lead);background-color:#fff;width:100%}
 .shop select:focus{outline:0;box-shadow:0 0 0 4px var(--accent-ring)}
 .shop label{font-size:var(--fs-body);font-weight:400}
 .req{color:#B3261E}
 .order{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;font-size:var(--fs-body)}
 .order dt{color:var(--muted)}
 .order dd{font-weight:400}
-.status{display:inline-flex;align-items:center;gap:8px;min-height:28px;padding:0 12px 0 8px;border-radius:999px;background:rgba(23,24,26,.06);color:#44474D;font-size:var(--fs-small);font-weight:600}
-.status::before{content:"";width:7px;height:7px;border-radius:50%;background:#8B8E95}
-.status.on{background:var(--ok-bg);color:var(--ok-ink)}
-.status.on::before{background:var(--accent)}
 .vh{position:absolute;left:-9999px}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
-@media (max-width:640px){.wrap{padding:0 16px 48px;gap:20px}header{padding:12px 16px;margin:0 -16px}.side{flex:1 1 100%}.checks{grid-template-columns:1fr}nav{gap:20px}.tbl-bar .field{max-width:none}}
+@media (max-width:640px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px}.wrap{padding:0 16px 48px;gap:20px}header{padding:12px 16px;margin:0 -16px}.side{flex:1 1 100%}.checks{grid-template-columns:1fr}nav{gap:20px}.tbl-bar .field{max-width:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -250,7 +240,7 @@ body.reordering,body.reordering *{cursor:grabbing!important}
     selTemplate: 't-dart', selField: 'f4',
     newFabricName: '', newFabricGroup: 'Spandex', newGroupName: '', newFieldLabel: '', newFieldKind: 'fabric', newValue: '',
     q: '', fq: '', addingField: false, addingGroup: false,
-    collapsed: {}, addingIn: null, sheerDefault: { Mesh: true, Lace: true }, sort: 'oldest',
+    collapsed: {}, addingIn: null, sheerDefault: { Mesh: true, Lace: true }, sort: 'oldest', openFabric: null,
     history: [], lastAction: ''
   };
   var SP = ['black', 'white', 'navy', 'burgundy', 'plum', 'dusty-rose', 'aloe', 'emerald'];
@@ -265,12 +255,6 @@ body.reordering,body.reordering *{cursor:grabbing!important}
     { id: 't-swift', name: 'Swift', fields: [lf('f1', 'Size', SIZES), ff('f2', 'Base Color', SP.concat(PR)), lf('f3', 'Leg Line', LEGS)] }
   ];
 
-  // Colour schemes to compare. The chosen one goes in the link (#theme=berry) so it can be shared.
-  var THEMES = [['clover', 'Clover', '#15803D', '#F6F6F3'], ['ink', 'Ink and clover', '#0E1116', '#0B8457'], ['berry', 'Berry', '#B4235A', '#FBF5F3'], ['violet', 'Violet', '#5B3FD6', '#F6F5FB'], ['cobalt', 'Cobalt', '#1D4ED8', '#F4F6FA']];
-  (function () {
-    var m = /theme=([a-z]+)/.exec(location.hash || ''), ok = m && THEMES.some(function (t) { return t[0] === m[1]; });
-    S.theme = ok ? m[1] : 'clover';
-  })();
   var app = document.getElementById('app'),
  lastScreen = null, lastToast = '';
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -296,10 +280,6 @@ body.reordering,body.reordering *{cursor:grabbing!important}
   function usedIn(id) { return S.templates.filter(function (t) { return t.fields.some(function (f) { return f.kind === 'fabric' && f.fabricIds.indexOf(id) >= 0; }); }).length; }
 
   var A = {
-    theme: function (d) {
-      S.theme = d.v;
-      try { history.replaceState(null, '', d.v === 'clover' ? location.pathname + location.search : '#theme=' + d.v); } catch (e) {}
-    },
     tab: function (d) {
  S.screen = d.v; },
     undo: function () {
@@ -328,7 +308,9 @@ body.reordering,body.reordering *{cursor:grabbing!important}
       S.newFabricName = ''; focusNext = 'newFabricName';
     },
     sheer: function (d) { var f = fab(d.v); snapshot(f.name + ' updated'); fab(d.v).sheer = !f.sheer; },
+    openFabric: function (d) { S.openFabric = S.openFabric === d.v ? null : d.v; },
     removeFabric: function (d) {
+      S.openFabric = null;
       var f = fab(d.v); snapshot(f.name + ' removed everywhere');
       S.fabrics = S.fabrics.filter(function (x) { return x.id !== d.v; });
       S.templates.forEach(function (t) { t.fields.forEach(function (fl) { fl.fabricIds = fl.fabricIds.filter(function (i) { return i !== d.v; }); }); });
@@ -448,11 +430,12 @@ body.reordering,body.reordering *{cursor:grabbing!important}
       if (searching && !vis.length) return '';
       total += vis.length; groupsShown++;
       var open = searching || !S.collapsed[g], sd = !!S.sheerDefault[g], label = esc(g || 'Untitled');
-      var rows = vis.map(function (f) {
-        var n = usedIn(f.id);
-        return '<tr><td><span class="name">' + dot(f.swatch) + esc(f.name) + '</span></td>' +
-          '<td class="meta">' + (n ? 'Used in ' + plural(n, 'template') : 'Not used') + '</td>' +
-          '<td style="text-align:right"><button type="button" class="btn md quiet danger" data-a="removeFabric" data-v="' + esc(f.id) + '" aria-label="Remove ' + esc(f.name) + '">Remove</button></td></tr>';
+      var tiles = vis.map(function (f) {
+        var n = usedIn(f.id), on = S.openFabric === f.id;
+        return '<div class="tile' + (on ? ' on' : '') + '"><button type="button" class="tile-main" id="tile-' + esc(f.id) + '" data-a="openFabric" data-v="' + esc(f.id) + '" aria-expanded="' + on + '">' +
+          dot(f.swatch) + '<span class="nm">' + esc(f.name) + '</span>' + (n ? '' : '<span class="flag">Not used</span>') + '</button>' +
+          (on ? '<div class="tile-more"><span class="meta">' + (n ? 'Used in ' + plural(n, 'template') : 'Not in any template') + '</span>' +
+            '<button type="button" class="btn sm quiet danger" data-a="removeFabric" data-v="' + esc(f.id) + '" aria-label="Remove ' + esc(f.name) + '">Remove</button></div>' : '') + '</div>';
       }).join('');
       var head = '<div class="group-head' + (open ? '' : ' closed') + '">' +
         '<button type="button" class="chev' + (open ? ' open' : '') + '" data-a="toggleCollapse" data-v="' + i + '" aria-expanded="' + open + '" aria-label="' + (open ? 'Collapse ' : 'Expand ') + label + '">' + CHEV + '</button>' +
@@ -462,11 +445,11 @@ body.reordering,body.reordering *{cursor:grabbing!important}
       var form = S.addingIn === g ? '<div class="group-add"><div class="stack" style="flex:1 1 220px"><label class="lbl" for="newFabricName">New ' + label + ' fabric</label><input class="field" id="newFabricName" data-i="newFabricName" value="' + esc(S.newFabricName) + '" placeholder="Fabric name"></div>' +
         '<button type="button" class="btn primary" data-a="addFabric">Add</button><button type="button" class="btn quiet" data-a="cancelAddIn">Done</button></div>' : '';
       var body = !open ? '' : form + (vis.length
-        ? '<div class="tbl-scroll"><table><thead><tr><th scope="col">Fabric</th><th scope="col">Used in</th><th scope="col">Actions</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+        ? '<div class="tiles">' + tiles + '</div>'
         : '<p class="empty">' + (inG.length ? 'No fabrics match.' : 'No fabrics in this group yet.') + '</p>');
       return '<div class="tbl-wrap group" id="grp-' + i + '">' + head + body + '</div>';
     }).join('');
-    return '<section class="page" aria-label="Fabrics">' + pageHead('Fabrics', 'Every fabric belongs to a group. Type it once here, and templates pick from these groups.') +
+    return '<section class="page" aria-label="Fabrics">' + pageHead('Fabrics', 'Every fabric belongs to a group. Type it once here, and templates pick from these groups. Select a fabric to see where it is used.') +
       '<div class="row"><div class="card tight side sticky"><p class="overline side-label">Jump to group</p>' + jump + '<hr class="rule">' + addGroup + '</div>' +
       '<div class="main" style="gap:20px"><div class="toolbar"><label class="vh" for="fq">Search fabrics</label><input class="field search" id="fq" data-i="fq" value="' + esc(S.fq) + '" placeholder="Search all fabrics">' +
       '<div class="sortbox"><span class="meta">' + plural(total, 'fabric') + ' in ' + plural(groupsShown, 'group') + '</span><label class="lbl" for="sort">Sort each group by</label><select class="field" id="sort" data-i="sort">' +
@@ -478,14 +461,14 @@ body.reordering,body.reordering *{cursor:grabbing!important}
     var t = tpl(), f = fld();
     var list = S.templates.map(function (x) {
       var pc = S.products.filter(function (p) { return p.templateId === x.id; }).length;
-      return '<button type="button" class="tplbtn' + (t && x.id === t.id ? ' on' : '') + '" data-a="pickTemplate" data-v="' + esc(x.id) + '"><b>' + esc(x.name || 'Untitled') + '</b><span class="meta">' + plural(x.fields.length, 'field') + ' · ' + plural(pc, 'product') + '</span></button>';
+      return '<button type="button" class="tplbtn' + (t && x.id === t.id ? ' on" aria-current="true' : '') + '" data-a="pickTemplate" data-v="' + esc(x.id) + '"><b>' + esc(x.name || 'Untitled') + '</b><span class="meta">' + plural(x.fields.length, 'field') + ' · ' + plural(pc, 'product') + '</span></button>';
     }).join('');
     var fields = !t ? '' : t.fields.map(function (x, i) {
       var all = x.kind === 'fabric' ? x.fabricIds.map(fab).filter(Boolean).map(function (y) { return [y.name, y.swatch]; }) : x.values.map(function (v) { return [v, null]; });
       var chips = all.slice(0, 5).map(function (c) { return '<span class="chip' + (c[1] ? '' : ' plain') + '">' + (c[1] ? dot(c[1], 'xs') : '') + esc(c[0]) + '</span>'; }).join('');
       var more = all.length > 5 ? '<span class="meta">+' + (all.length - 5) + ' more</span>' : (all.length ? '' : '<span class="meta">No choices yet</span>');
       var grip = '<button type="button" class="grip" id="grip-' + esc(x.id) + '" aria-label="Reorder ' + esc(x.label) + '. Drag, or use the up and down arrow keys.">' + GRIP + '</button>';
-      return '<div class="fieldcard' + (f && x.id === f.id ? ' on' : '') + '" data-fid="' + esc(x.id) + '">' + grip + '<button type="button" class="fieldbtn" data-a="pickField" data-v="' + esc(x.id) + '"><span class="idx">' + (i + 1) + '</span>' +
+      return '<div class="fieldcard' + (f && x.id === f.id ? ' on' : '') + '" data-fid="' + esc(x.id) + '">' + grip + '<button type="button" class="fieldbtn"' + (f && x.id === f.id ? ' aria-current="true"' : '') + ' data-a="pickField" data-v="' + esc(x.id) + '"><span class="idx">' + (i + 1) + '</span>' +
         '<span class="ttl"><b>' + esc(x.label || 'Untitled') + '</b><span class="meta">' + plural(all.length, 'choice') + '</span></span><span class="chips">' + chips + more + '</span></button></div>';
     }).join('');
     var addField = S.addingField
@@ -539,10 +522,10 @@ body.reordering,body.reordering *{cursor:grabbing!important}
 
     return '<section class="page" aria-label="Templates">' +
       pageHead('Templates', 'A template is the set of choices a shopper makes on a custom product.',
-        '<button type="button" class="btn" data-a="duplicate">Duplicate</button><button type="button" class="btn primary" data-a="newTemplate">' + PLUS + 'New template</button>') +
+        '<button type="button" class="btn primary" data-a="newTemplate">' + PLUS + 'New template</button>') +
       '<div class="row"><div class="card tight side"><p class="overline side-label">All templates</p>' + list + '</div>' +
-      '<div class="card" style="flex:1 1 380px;min-width:0"><div class="card-head"><label class="overline" for="tplName">Template</label>' +
-      '<input class="title-input" id="tplName" data-i="tplName" value="' + esc(t ? t.name : '') + '"><p class="meta">' + plural(t ? t.fields.length : 0, 'field') + ' · used on ' + plural(pcount, 'product') + '</p></div><hr class="rule">' +
+      '<div class="card" style="flex:1 1 380px;min-width:0"><div class="card-head split"><div class="stack" style="gap:2px"><label class="overline" for="tplName">Template</label>' +
+      '<input class="title-input" id="tplName" data-i="tplName" value="' + esc(t ? t.name : '') + '"><p class="meta">' + plural(t ? t.fields.length : 0, 'field') + ' · used on ' + plural(pcount, 'product') + '</p></div><button type="button" class="btn md" data-a="duplicate">Duplicate</button></div><hr class="rule">' +
       '<div class="card-head"><h2 class="section-title">Fields</h2><p class="meta">Shoppers see these top to bottom, after the Shopify variants. Drag to reorder. The label also prints on the order.</p></div>' +
       '<div class="stack" style="gap:8px">' + fields + addField + '</div></div>' +
       '<div class="col">' + picker +
@@ -560,18 +543,14 @@ body.reordering,body.reordering *{cursor:grabbing!important}
     var rows = S.products.map(function (p) {
       var t = S.templates.filter(function (x) { return x.id === p.templateId; })[0]; if (t) on++;
       return '<tr><td>' + esc(p.name) + '</td><td><select class="field" style="width:auto;min-width:230px" id="assign-' + p.id + '" data-i="assign" data-v="' + p.id + '" aria-label="Template for ' + esc(p.name) + '">' + opts(tOpts, t ? t.id : '') + '</select></td>' +
-        '<td class="meta">' + esc(t ? t.fields.map(function (f) { return f.label; }).join(', ') : 'None') + '</td><td><span class="status' + (t ? ' on' : '') + '">' + (t ? 'On' : 'Off') + '</span></td></tr>';
+        '<td class="meta">' + esc(t ? t.fields.map(function (f) { return f.label; }).join(', ') : 'None') + '</td></tr>';
     }).join('');
     return '<section class="page" aria-label="Products">' + pageHead('Products', 'Choose a template to turn the customizer on for a product. Lining, sleeves and timeline stay as Shopify variants.') +
       '<div class="tbl-wrap"><div class="tbl-bar"><span class="section-title">Customizer on for ' + on + ' of ' + S.products.length + ' products</span></div>' +
-      '<div class="tbl-scroll"><table><thead><tr><th scope="col">Product</th><th scope="col">Template</th><th scope="col">Fields shown</th><th scope="col">Customizer</th></tr></thead><tbody>' + rows + '</tbody></table></div></div></section>';
+      '<div class="tbl-scroll"><table><thead><tr><th scope="col">Product</th><th scope="col">Template</th><th scope="col">Fields shown</th></tr></thead><tbody>' + rows + '</tbody></table></div></div></section>';
   }
 
   function render() {
-    document.documentElement.dataset.theme = S.theme;
-    var picker = '<span class="themes"><span class="overline">Colour</span>' + THEMES.map(function (t) {
-      return '<button type="button" id="theme-' + t[0] + '" data-a="theme" data-v="' + t[0] + '" aria-pressed="' + (S.theme === t[0]) + '" aria-label="' + t[1] + ' colour scheme" title="' + t[1] + '" style="background:linear-gradient(135deg,' + t[2] + ' 50%,' + t[3] + ' 50%)"></button>';
-    }).join('') + '</span>';
     var act = document.activeElement,
  keep = act && act.id ? { id: act.id, a: act.selectionStart, b: act.selectionEnd } : null;
     var tabs = [['templates', 'Templates', S.templates.length], ['fabrics', 'Fabrics', S.fabrics.length], ['products', 'Products', S.products.length]].map(function (t) {
@@ -579,11 +558,11 @@ body.reordering,body.reordering *{cursor:grabbing!important}
     }).join('');
     var view = S.screen === 'fabrics' ? viewFabrics() : S.screen === 'products' ? viewProducts() : viewTemplates();
     if (S.screen !== lastScreen) { view = view.replace('<section class="page"', '<section class="page enter"'); lastScreen = S.screen; }
-    var toast = S.lastAction ? '<span class="toast' + (S.lastAction !== lastToast ? ' new' : '') + '"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" style="color:var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5l2.6 2.6L11 4.5"/></svg>' + esc(S.lastAction) + '</span>' : '';
+    var toast = S.lastAction ? '<span class="toast' + (S.lastAction !== lastToast ? ' new' : '') + '"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" style="color:var(--muted)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5l2.6 2.6L11 4.5"/></svg>' + esc(S.lastAction) + '</span>' : '';
     lastToast = S.lastAction;
     app.innerHTML = '<header><div class="brand"><span class="mark" aria-hidden="true">L</span><span class="brand-name">Customizer</span><span class="demo-tag" title="Sample data. Nothing is saved, and reloading resets it.">Demo, nothing is saved</span></div>' +
-      '<div class="head-actions"><span aria-live="polite">' + toast + '</span>' + picker + '<button type="button" class="btn md" data-a="undo"' + (S.history.length ? '' : ' disabled') + '>Undo</button></div></header>' +
-      '<nav aria-label="Sections">' + tabs + '</nav>' + view;
+      '<div class="head-actions"><span aria-live="polite">' + toast + '</span><button type="button" class="btn md" data-a="undo"' + (S.history.length ? '' : ' disabled') + '>Undo</button></div></header>' +
+      '<nav aria-label="Sections">' + tabs + '</nav><main>' + view + '</main>';
     var target = focusNext || (keep && keep.id); focusNext = null;
     if (target) {
       var el = document.getElementById(target);
