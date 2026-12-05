@@ -50,7 +50,7 @@ h1,h2,h3,p,dl,dd{margin:0}
 .overline{font-size:var(--fs-small);font-weight:600;color:var(--muted)}
 .overline.live{display:inline-flex;align-items:center;gap:8px}
 .overline.live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
-label.lbl{font-size:var(--fs-small);font-weight:600;color:var(--muted);letter-spacing:0}
+label.lbl{display:block;font-size:var(--fs-body);font-weight:600;color:var(--ink);line-height:20px;letter-spacing:0}
 
 .wrap{max-width:1240px;margin:0 auto;padding:0 32px 72px;display:flex;flex-direction:column;gap:20px}
 header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:16px 32px;margin:0 -32px;background:color-mix(in srgb,var(--ground) 82%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
@@ -229,6 +229,72 @@ body.reordering,body.reordering *{cursor:grabbing!important}
 .flag-row{margin:0}
 .tile.on{grid-column:1/-1}
 .tile-more{flex-direction:column;align-items:stretch;gap:12px;padding:4px 12px 12px}
+/* Templates screen: roomier cards, wrapping title, light tags, collapsible pickers. */
+.card{padding:24px;gap:24px}
+.tpl-head{display:flex;flex-direction:column;gap:4px}
+.tpl-head .card-title{overflow-wrap:anywhere}
+.tpl-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:-8px}
+.tag{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--sunk);color:var(--muted);font-size:var(--fs-small);font-weight:600;letter-spacing:0;vertical-align:1px}
+.editor-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.tag-btn{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 8px 0 12px;border:0;border-radius:999px;background:var(--sunk);color:var(--ink);font-size:var(--fs-small);font-weight:600}
+.tag-btn:hover{background:#DFE2E7}
+.tag-btn svg{transition:transform .2s var(--ease)}
+.tag-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.note{padding:16px;gap:12px}
+.pick-list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r-inner);overflow:hidden}
+.pick-group+.pick-group{border-top:1px solid var(--soft)}
+.pick-head{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:0 16px 0 8px;border:0;background:transparent;text-align:left}
+.pick-head:hover{background:var(--hover)}
+.pick-head .section-title{flex:1}
+.pick-head .chev,.more-btn .chev{width:24px;height:24px}
+.pick-body{display:flex;flex-direction:column;gap:8px;padding:0 16px 16px 40px}
+.pick-actions{display:flex;gap:4px;margin-left:-8px}
+.more{display:flex;flex-direction:column;gap:16px;padding-top:16px;border-top:1px solid var(--soft)}
+.more-btn{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;min-height:32px;padding:0 8px 0 0;border:0;background:transparent;font-size:var(--fs-body);font-weight:600;color:var(--ink)}
+.more-body{display:flex;flex-direction:column;gap:16px}
+.tile-more{gap:16px;padding:4px 16px 16px}
+/* ===== Spacing and type system (docs/reports/2026-12-05-editing-page-critique.md) =====
+   Spacing 4, 8, 16, 24, 32. Line heights on a 4 px grid. Text inside a card
+   starts 24 px from its edge. Lines only for card outlines and under table
+   headings; everything else is separated by space. */
+body{line-height:20px}
+.page-title{line-height:32px}
+.card-title{line-height:24px}
+.meta,.overline,.count,.tag,.tab .n,.listbtn .n,.status,.btn.sm,.toast,.idx,.tag-btn{line-height:16px}
+.wrap,.row{gap:24px}
+.stack{gap:8px}
+.check{min-height:40px}
+.card.tight{padding:16px;gap:4px}
+.side-label{padding:0 8px 8px}
+.tplbtn{min-height:0;padding:12px 16px;border-radius:var(--r-inner);gap:4px}
+.tplbtn.on{padding-right:48px}
+.listbtn{min-height:40px;padding:0 8px}
+.tpl-actions{margin-top:-8px}
+.more{border-top:0;padding-top:0}
+/* Products */
+.tbl-bar{flex-wrap:nowrap;gap:24px;padding:24px 24px 16px;border-bottom:0}
+.tbl-bar .field{flex:1 1 auto;max-width:360px}
+.tbl-bar .check{margin:0;flex:none}
+th{padding:8px 24px;line-height:16px}
+td{padding:8px 24px;border-bottom:0}
+tbody tr:first-child td{padding-top:16px}
+tbody tr:last-child td{padding-bottom:16px}
+td.tpl-cell{width:360px}
+td.tpl-cell .field{width:100%}
+td .tag{margin-left:8px}
+/* Fabrics */
+.toolbar{gap:16px 24px}
+.group-head{padding:16px 24px 16px 16px;border-bottom:0}
+.tiles{padding:0 24px 24px;gap:8px}
+.group-add{padding:0 24px 16px}
+.tile-main{padding:0 16px}
+/* Medium widths (the admin on a laptop): templates list moves to a row on top,
+   so the fields and the field editor stay side by side. */
+@media (max-width:1180px){
+  .row>.side:not(.sticky){flex:1 1 100%;flex-direction:row;flex-wrap:wrap;align-items:stretch}
+  .row>.side:not(.sticky) .side-label{flex:1 1 100%}
+  .row>.side:not(.sticky) .tplbtn{width:auto;flex:1 1 200px}
+}
 </style>
 </head>
 <body>
@@ -251,7 +317,6 @@ body.reordering,body.reordering *{cursor:grabbing!important}
   */
   var API = 'shopify:admin/api/graphql.json';
   var NS = 'll_customizer', KEY = 'template', DRAFT_TYPE = 'll_draft', DRAFT_HANDLE = 'current';
-  var VARIANTS = [['Lining', 'Bust Lining (Included)'], ['Sleeves', 'No Sleeves'], ['Production Timeline', 'Standard: Approximately 3 Months']];
 
   var S = {
     phase: 'loading', loadError: '', screen: 'templates',
@@ -259,7 +324,7 @@ body.reordering,body.reordering *{cursor:grabbing!important}
     selTemplate: null, selField: null,
     q: '', fq: '', pq: '', pAll: false, sort: 'oldest', collapsed: {}, addingIn: null, addingGroup: false,
     newFabricName: '', newGroupName: '', addingField: false, newFieldLabel: '', newFieldKind: 'fabric', reuseField: '', newValue: '',
-    openFabric: null, confirm: null,
+    openFabric: null, confirm: null, sharedOpen: false, moreOpen: false, pickOpen: {}, renaming: false,
     history: [], lastAction: '', snapKey: null,
     save: 'idle', publishing: false, progress: '', problems: []
   };
@@ -611,7 +676,7 @@ body.reordering,body.reordering *{cursor:grabbing!important}
       S.openFabric = null; changed();
     },
     pickTemplate: function (d) {
-      S.selTemplate = d.v; S.q = ''; S.addingField = false; S.confirm = null;
+      S.selTemplate = d.v; S.q = ''; S.addingField = false; S.confirm = null; S.renaming = false; S.sharedOpen = false;
       var t = tpl(); S.selField = t && t.fields[0] || null;
     },
     newTemplate: function () {
@@ -635,7 +700,7 @@ body.reordering,body.reordering *{cursor:grabbing!important}
       D().templates = D().templates.filter(function (x) { return x.h !== t.h; });
       cleanFields(); S.selTemplate = D().templates[0] ? D().templates[0].h : null; var nt = tpl(); S.selField = nt && nt.fields[0] || null; changed();
     },
-    pickField: function (d) { S.selField = d.v; S.q = ''; S.confirm = null; },
+    pickField: function (d) { S.selField = d.v; S.q = ''; S.confirm = null; S.sharedOpen = false; },
     moveField: function (d) {
       var t = tpl(), i = t.fields.indexOf(d.v), j = i + (+d.dir);
       if (i < 0 || j < 0 || j >= t.fields.length) return;
@@ -702,7 +767,12 @@ body.reordering,body.reordering *{cursor:grabbing!important}
       snapshot(f.label + ': ' + (d.v === 'required' ? 'required' : 'long names') + ' ' + (f[d.v] ? 'off' : 'on'));
       f[d.v] = !f[d.v]; changed();
     },
-    pAll: function () { S.pAll = !S.pAll; }
+    pAll: function () { S.pAll = !S.pAll; },
+    toggleShared: function () { S.sharedOpen = !S.sharedOpen; },
+    toggleMore: function () { S.moreOpen = !S.moreOpen; },
+    togglePick: function (d) { S.pickOpen[d.v] = !S.pickOpen[d.v]; },
+    rename: function () { S.renaming = true; focusNext = 'tplName'; },
+    doneRename: function () { S.renaming = false; }
   };
   function cleanFields() {
     // Drop fields no template uses any more (they would only clutter the "reuse" list).
@@ -803,12 +873,10 @@ body.reordering,body.reordering *{cursor:grabbing!important}
     }
     var fieldsHtml = t.fields.map(function (h, i) {
       var x = fieldOf(h); if (!x) return '';
-      var all = choicesOf(x), shared = templatesUsing(x.h).length;
-      var chips = all.slice(0, 4).map(function (c) { return '<span class="chip plain">' + esc(c) + '</span>'; }).join('');
-      var more = all.length > 4 ? '<span class="meta">+' + (all.length - 4) + ' more</span>' : (all.length ? '' : '<span class="meta">No choices yet</span>');
+      var n = choicesOf(x).length, shared = templatesUsing(x.h).length > 1;
       var grip = '<button type="button" class="grip" id="grip-' + esc(x.h) + '" aria-label="Reorder ' + esc(x.label) + '. Drag, or use the up and down arrow keys.">' + GRIP + '</button>';
       return '<div class="fieldcard' + (f && x.h === f.h ? ' on' : '') + '" data-fid="' + esc(x.h) + '">' + grip + '<button type="button" class="fieldbtn"' + (f && x.h === f.h ? ' aria-current="true"' : '') + ' data-a="pickField" data-v="' + esc(x.h) + '"><span class="idx">' + (i + 1) + '</span>' +
-        '<span class="ttl"><b>' + esc(x.label || 'Untitled') + '</b><span class="meta">' + plural(all.length, 'choice') + (shared > 1 ? ' · shared with ' + plural(shared - 1, 'other template') : '') + '</span></span><span class="chips">' + chips + more + '</span></button></div>';
+        '<span class="ttl"><b>' + esc(x.label || 'Untitled') + (shared ? ' <span class="tag">Shared</span>' : '') + '</b><span class="meta">' + (n ? plural(n, 'choice') : 'No choices yet') + '</span></span></button></div>';
     }).join('');
     var reusable = d.fields.filter(function (x) { return t.fields.indexOf(x.h) < 0; }).sort(function (a, b) { return (a.name || a.label).localeCompare(b.name || b.label); });
     var addField = S.addingField
@@ -822,67 +890,71 @@ body.reordering,body.reordering *{cursor:grabbing!important}
     var picker;
     if (!f) picker = '<div class="card"><div class="card-head"><h2 class="card-title">No field selected</h2><p class="sub">Select a field to choose what shoppers can pick.</p></div></div>';
     else {
-      var users = templatesUsing(f.h), n = choicesOf(f).length, body;
-      var shareNote = users.length > 1
-        ? '<div class="note"><p><b>Shared field.</b> Used in ' + plural(users.length, 'template') + ' (' + esc(users.map(function (u) { return u.name; }).join(', ')) + '). Changes here apply to all of them.</p>' +
-          '<button type="button" class="btn sm" data-a="splitField">Edit for ' + esc(t.name) + ' only</button></div>' : '';
+      var users = templatesUsing(f.h), n = choicesOf(f).length, body, others = users.filter(function (u) { return u.h !== t.h; });
+      var shareTag = others.length
+        ? '<button type="button" class="tag-btn" data-a="toggleShared" aria-expanded="' + S.sharedOpen + '">Shared with ' + plural(others.length, 'template') + CHEV + '</button>' : '';
+      var shareNote = others.length && S.sharedOpen
+        ? '<div class="note"><p>Changes here also change ' + esc(others.map(function (u) { return u.name; }).join(', ')) + '.</p>' +
+          '<button type="button" class="btn sm" data-a="splitField">Make a separate copy for this template</button></div>' : '';
       if (f.kind === 'fabric') {
+        var searching = !!S.q.trim();
         var groupsHtml = d.groups.map(function (g) {
           var inG = sorted(d.fabrics.filter(function (x) { return x.group === g.h; })); if (!inG.length) return '';
           var vis = inG.filter(function (x) { return match(x.name, S.q); }); if (!vis.length) return '';
-          var picked = inG.filter(function (x) { return f.fabrics.indexOf(x.h) >= 0; }).length;
-          return '<div class="stack"><div class="ghead"><h3 class="section-title">' + esc(g.name) + ' <span class="meta">' + picked + ' of ' + inG.length + '</span></h3><span style="display:flex;gap:4px">' +
-            '<button type="button" class="btn sm quiet" data-a="addAll" data-v="' + esc(g.h) + '" aria-label="Add all ' + esc(g.name) + '">Add all</button>' +
-            '<button type="button" class="btn sm quiet" data-a="clearGroup" data-v="' + esc(g.h) + '" aria-label="Clear ' + esc(g.name) + '">Clear</button></span></div><div class="checks">' +
-            vis.map(function (x) {
-              return '<label class="check"><input type="checkbox" data-a="toggleFabric" data-v="' + esc(x.h) + '"' + (f.fabrics.indexOf(x.h) >= 0 ? ' checked' : '') + '><span>' + esc(x.name) + '</span></label>';
-            }).join('') + '</div></div>';
+          var picked = inG.filter(function (x) { return f.fabrics.indexOf(x.h) >= 0; }).length, open = searching || !!S.pickOpen[g.h];
+          return '<div class="pick-group' + (open ? ' open' : '') + '"><button type="button" class="pick-head" data-a="togglePick" data-v="' + esc(g.h) + '" aria-expanded="' + open + '">' +
+            '<span class="chev' + (open ? ' open' : '') + '" aria-hidden="true">' + CHEV + '</span><span class="section-title">' + esc(g.name) + '</span><span class="meta">' + (picked ? picked + ' of ' + inG.length : 'None') + '</span></button>' +
+            (!open ? '' : '<div class="pick-body"><div class="pick-actions"><button type="button" class="btn sm quiet" data-a="addAll" data-v="' + esc(g.h) + '">Select all</button>' +
+              '<button type="button" class="btn sm quiet" data-a="clearGroup" data-v="' + esc(g.h) + '">Clear</button></div><div class="checks">' +
+              vis.map(function (x) {
+                return '<label class="check"><input type="checkbox" data-a="toggleFabric" data-v="' + esc(x.h) + '"' + (f.fabrics.indexOf(x.h) >= 0 ? ' checked' : '') + '><span>' + esc(x.name) + '</span></label>';
+              }).join('') + '</div></div>') + '</div>';
         }).join('');
-        body = '<label class="check flag-row"><input type="checkbox" data-a="toggleFlag" data-v="long"' + (f.long ? ' checked' : '') + '><span>Use long names <span class="meta">(for example "Black Spandex (not sheer)" instead of "Black")</span></span></label>' +
-          '<div class="stack"><label class="vh" for="q">Search fabrics</label><input class="field search" id="q" data-i="q" value="' + esc(S.q) + '" placeholder="Search fabrics"></div>' + (groupsHtml || '<p class="empty">No fabrics match.</p>') +
-          '<p class="meta">New picks are added to the end of the list shoppers see.</p>';
+        body = '<div class="stack"><label class="vh" for="q">Search fabrics</label><input class="field search" id="q" data-i="q" value="' + esc(S.q) + '" placeholder="Search fabrics"></div>' +
+          '<div class="pick-list">' + (groupsHtml || '<p class="empty">No fabrics match.</p>') + '</div>';
       } else {
         body = '<div class="chips">' + (f.choices.length ? f.choices.map(function (v) {
           return '<span class="val">' + esc(v) + '<button type="button" data-a="removeValue" data-v="' + esc(v) + '" aria-label="Remove ' + esc(v) + '"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#3A3D42" stroke-width="1.6" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg></button></span>';
-        }).join('') : '<span class="meta">No choices yet</span>') + '</div><div class="form"><div class="stack" style="flex:1 1 160px"><label class="lbl" for="newValue">Add a choice</label><input class="field" id="newValue" data-i="newValue" value="' + esc(S.newValue) + '" placeholder="XL+"></div><button type="button" class="btn" data-a="addValue">Add</button></div>';
+        }).join('') : '<span class="meta">No choices yet</span>') + '</div><div class="form"><div class="stack" style="flex:1 1 160px"><label class="vh" for="newValue">Add a choice</label><input class="field" id="newValue" data-i="newValue" value="' + esc(S.newValue) + '" placeholder="Add a choice"></div><button type="button" class="btn" data-a="addValue">Add</button></div>';
       }
-      picker = '<div class="card"><div class="card-head split"><div><p class="overline">Editing field</p><h2 class="card-title">' + esc(f.label || 'Untitled') + '</h2></div><span class="count">' + plural(n, 'choice') + '</span></div>' + shareNote +
-        '<div class="form"><div class="stack grow2"><label class="lbl" for="fieldLabel">Label shoppers see</label><input class="field" id="fieldLabel" data-i="fieldLabel" value="' + esc(f.label) + '"></div>' +
-        '<div class="stack grow1"><label class="lbl" for="fieldName">Name for you</label><input class="field" id="fieldName" data-i="fieldName" value="' + esc(f.name) + '"></div></div>' +
-        '<div class="stack"><label class="lbl" for="fieldHelp">Help text <span class="meta">(optional, shown under the label)</span></label><input class="field" id="fieldHelp" data-i="fieldHelp" value="' + esc(f.help) + '"></div>' +
-        '<label class="check flag-row"><input type="checkbox" data-a="toggleFlag" data-v="required"' + (f.required ? ' checked' : '') + '><span>Required <span class="meta">(Add to cart waits until it is chosen)</span></span></label>' +
-        '<hr class="rule">' + body +
-        '<hr class="rule"><div><button type="button" class="btn md quiet danger" style="margin-left:-12px" data-a="removeField">Remove from ' + esc(t.name) + '</button></div></div>';
+      var more = !S.moreOpen ? '' : '<div class="more-body">' +
+        '<div class="stack"><label class="lbl" for="fieldHelp">Help text</label><input class="field" id="fieldHelp" data-i="fieldHelp" value="' + esc(f.help) + '" placeholder="Shown under the label"></div>' +
+        '<label class="check"><input type="checkbox" data-a="toggleFlag" data-v="required"' + (f.required ? ' checked' : '') + '><span>Required</span></label>' +
+        (f.kind === 'fabric' ? '<label class="check"><input type="checkbox" data-a="toggleFlag" data-v="long"' + (f.long ? ' checked' : '') + '><span>Show long names, like “Black Spandex (not sheer)”</span></label>' : '') +
+        '<div class="stack"><label class="lbl" for="fieldName">Internal name</label><input class="field" id="fieldName" data-i="fieldName" value="' + esc(f.name) + '"></div>' +
+        '<div><button type="button" class="btn md quiet danger" style="margin-left:-12px" data-a="removeField">Remove from this template</button></div></div>';
+      picker = '<div class="card editor"><div class="editor-head"><h2 class="card-title">' + esc(f.label || 'Untitled') + '</h2>' + shareTag + '</div>' + shareNote +
+        '<div class="stack"><label class="lbl" for="fieldLabel">Label</label><input class="field" id="fieldLabel" data-i="fieldLabel" value="' + esc(f.label) + '"></div>' +
+        '<div class="stack" style="gap:12px"><div class="ghead"><h3 class="section-title">Choices</h3><span class="meta">' + n + '</span></div>' + body + '</div>' +
+        '<div class="more"><button type="button" class="more-btn" data-a="toggleMore" aria-expanded="' + S.moreOpen + '"><span class="chev' + (S.moreOpen ? ' open' : '') + '" aria-hidden="true">' + CHEV + '</span>More settings</button>' + more + '</div></div>';
     }
 
     var shopper = !t.fields.length ? '<p class="meta">Add a field to see the preview.</p>' : t.fields.map(function (h, i) {
       var x = fieldOf(h); if (!x) return '';
       var inner = '<option value="">' + esc(x.placeholder || 'Please choose one') + '</option>' + choicesOf(x).map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
-      return '<div class="stack"><label for="pv' + i + '">' + esc(x.label) + (x.required ? ' <span class="req" aria-hidden="true">*</span>' : '') + '</label>' +
+      return '<div class="stack"><label for="pv' + i + '">' + esc(x.label) + '</label>' +
         (x.help ? '<p class="meta">' + esc(x.help) + '</p>' : '') + '<select id="pv' + i + '">' + inner + '</select></div>';
     }).join('');
-    var order = t.fields.map(function (h) { var x = fieldOf(h); if (!x) return ''; return '<dt>' + esc(x.label) + '</dt><dd>' + esc(choicesOf(x)[0] || 'No choices yet') + '</dd>'; }).join('');
     var pcount = productsUsing(t.h);
-    var removeT = S.confirm === 'template:' + t.h
-      ? confirmBar('Delete ' + t.name + '?' + (pcount ? ' ' + plural(pcount, 'product') + ' will no longer show a customizer.' : ''), 'removeTemplate', '', 'Delete template')
-      : '<button type="button" class="btn md quiet danger" data-a="removeTemplate">Delete</button>';
+    var confirmingDelete = S.confirm === 'template:' + t.h;
+    var head = S.renaming
+      ? '<div class="stack"><label class="lbl" for="tplName">Template name</label><div class="form"><input class="field" style="flex:1 1 240px" id="tplName" data-i="tplName" value="' + esc(t.name) + '">' +
+        '<button type="button" class="btn" data-a="doneRename">Done</button></div></div>'
+      : '<div class="tpl-head"><h2 class="card-title">' + esc(t.name || 'Untitled template') + '</h2><p class="meta">' + plural(t.fields.length, 'field') + ' · used on ' + plural(pcount, 'product') + '</p></div>' +
+        '<div class="tpl-actions"><button type="button" class="btn sm" data-a="rename">Rename</button><button type="button" class="btn sm" data-a="duplicate">Duplicate</button>' +
+        (confirmingDelete ? '' : '<button type="button" class="btn sm quiet danger" data-a="removeTemplate">Delete</button>') + '</div>' +
+        (confirmingDelete ? confirmBar('Delete ' + t.name + '?' + (pcount ? ' ' + plural(pcount, 'product') + ' will no longer show a customizer.' : ''), 'removeTemplate', '', 'Delete template') : '');
 
     return '<section class="page" aria-label="Templates">' +
       pageHead('Templates', 'A template is the set of choices a shopper makes on a custom product.', '<button type="button" class="btn" data-a="newTemplate">' + PLUS + 'New template</button>') +
       '<div class="row"><div class="card tight side"><p class="overline side-label">All templates</p>' + listHtml + '</div>' +
-      '<div class="card" style="flex:1 1 380px;min-width:0"><div class="card-head split"><div class="stack" style="gap:2px"><label class="overline" for="tplName">Template</label>' +
-      '<input class="title-input" id="tplName" data-i="tplName" value="' + esc(t.name) + '"><p class="meta">' + plural(t.fields.length, 'field') + ' · used on ' + plural(pcount, 'product') + '</p></div>' +
-      '<span style="display:flex;gap:8px"><button type="button" class="btn md" data-a="duplicate">Duplicate</button>' + (S.confirm === 'template:' + t.h ? '' : removeT) + '</span></div>' +
-      (S.confirm === 'template:' + t.h ? removeT : '') + '<hr class="rule">' +
-      '<div class="card-head"><h2 class="section-title">Fields</h2><p class="meta">Shoppers see these top to bottom, after the Shopify variants. Drag to reorder. The label also prints on the order.</p></div>' +
+      '<div class="card" style="flex:1 1 360px;min-width:0">' + head +
+      '<div class="ghead"><h3 class="section-title">Fields</h3><span class="meta">Drag to reorder</span></div>' +
       '<div class="stack" style="gap:8px">' + fieldsHtml + addField + '</div></div>' +
       '<div class="col">' + picker +
-      '<div class="card sunk shop"><div class="card-head"><p class="overline live">Preview</p><h2 class="card-title">What the shopper sees</h2></div>' +
-      '<div class="stack" style="gap:12px"><p class="overline">First, the Shopify variants</p>' + VARIANTS.map(function (v, i) {
-        return '<div class="stack"><label for="sv' + i + '">' + v[0] + '</label><select id="sv' + i + '" disabled><option>' + esc(v[1]) + '</option></select></div>';
-      }).join('') + '</div>' +
-      '<div class="stack" style="gap:12px"><p class="overline">Then this template\'s fields, in your order</p>' + shopper + '</div>' +
-      (order ? '<hr class="rule"><div class="stack" style="gap:8px"><h3 class="section-title">On the order</h3><dl class="order">' + order + '</dl></div>' : '') + '</div></div></div></section>';
+      '<div class="card sunk shop"><div class="card-head"><p class="overline live">Preview</p><h2 class="card-title">What the shopper sees</h2>' +
+      '<p class="meta">After lining, sleeves and timeline, which are set in Shopify.</p></div>' +
+      '<div class="stack" style="gap:16px">' + shopper + '</div></div></div></div></section>';
   }
 
   function viewProducts() {
@@ -891,15 +963,15 @@ body.reordering,body.reordering *{cursor:grabbing!important}
     var on = Object.keys(d.products).length;
     var rows = listP.map(function (p) {
       var t = byH(d.templates, d.products[p.id] || '');
-      return '<tr><td>' + esc(p.title) + (p.status !== 'ACTIVE' ? ' <span class="meta">(' + esc(p.status.toLowerCase()) + ')</span>' : '') + '</td><td><select class="field" style="width:auto;min-width:230px" id="assign-' + esc(p.id.split('/').pop()) + '" data-i="assign" data-v="' + esc(p.id) + '" aria-label="Template for ' + esc(p.title) + '">' + opts(tOpts, t ? t.h : '') + '</select></td>' +
-        '<td class="meta">' + esc(t ? t.fields.map(function (h) { var f = fieldOf(h); return f ? f.label : ''; }).join(', ') : 'None') + '</td></tr>';
+      return '<tr><td>' + esc(p.title) + (p.status !== 'ACTIVE' ? ' <span class="tag">' + esc(p.status.charAt(0) + p.status.slice(1).toLowerCase()) + '</span>' : '') + '</td>' +
+        '<td class="tpl-cell"><select class="field" id="assign-' + esc(p.id.split('/').pop()) + '" data-i="assign" data-v="' + esc(p.id) + '" aria-label="Template for ' + esc(p.title) + '">' + opts(tOpts, t ? t.h : '') + '</select></td></tr>';
     }).join('');
-    return '<section class="page" aria-label="Products">' + pageHead('Products', 'Choose a template to turn the customizer on for a product. Lining, sleeves and timeline stay as Shopify variants.') +
-      '<div class="tbl-wrap"><div class="tbl-bar"><span class="section-title">Customizer on for ' + on + ' of ' + S.productList.length + ' products</span>' +
-      '<span style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><label class="check"><input type="checkbox" data-a="pAll"' + (S.pAll ? '' : ' checked') + '><span>Custom styles only</span></label>' +
-      '<label class="vh" for="pq">Search products</label><input class="field search" id="pq" data-i="pq" value="' + esc(S.pq) + '" placeholder="Search products"></span></div>' +
-      '<div class="tbl-scroll"><table><thead><tr><th scope="col">Product</th><th scope="col">Template</th><th scope="col">Fields shown</th></tr></thead><tbody>' +
-      (rows || '<tr><td colspan="3" class="meta">No products match.</td></tr>') + '</tbody></table></div></div></section>';
+    return '<section class="page" aria-label="Products">' +
+      pageHead('Products', on + ' of ' + plural(S.productList.length, 'product') + ' use the customizer. Lining, sleeves and timeline stay as Shopify variants.') +
+      '<div class="tbl-wrap"><div class="tbl-bar"><label class="vh" for="pq">Search products</label><input class="field search" id="pq" data-i="pq" value="' + esc(S.pq) + '" placeholder="Search products">' +
+      '<label class="check"><input type="checkbox" data-a="pAll"' + (S.pAll ? '' : ' checked') + '><span>Custom styles only</span></label></div>' +
+      '<div class="tbl-scroll"><table><thead><tr><th scope="col">Product</th><th scope="col">Template</th></tr></thead><tbody>' +
+      (rows || '<tr><td colspan="2" class="meta">No products match.</td></tr>') + '</tbody></table></div></div></section>';
   }
 
   function headerHtml() {
@@ -977,7 +1049,7 @@ body.reordering,body.reordering *{cursor:grabbing!important}
     if (g && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); A.moveField({ v: g.parentNode.dataset.fid, dir: e.key === 'ArrowUp' ? -1 : 1 }); render(); return; }
     if (e.target.tagName !== 'INPUT') return;
     var i = e.target.dataset.i;
-    if (e.key === 'Enter') { var a = { newGroupName: 'addGroup', newFabricName: 'addFabric', newFieldLabel: 'addField', newValue: 'addValue' }[i]; if (a) { A[a]({}); render(); } }
+    if (e.key === 'Enter') { var a = { newGroupName: 'addGroup', newFabricName: 'addFabric', newFieldLabel: 'addField', newValue: 'addValue', tplName: 'doneRename' }[i]; if (a) { A[a]({}); render(); } }
     else if (e.key === 'Escape') { var c = { newGroupName: 'cancelAddGroup', newFieldLabel: 'cancelAddField', newFabricName: 'cancelAddIn' }[i]; if (c) { A[c]({}); render(); } }
   });
   window.addEventListener('beforeunload', function (e) { if (saveTimer || S.save === 'saving') { e.preventDefault(); e.returnValue = ''; } });
