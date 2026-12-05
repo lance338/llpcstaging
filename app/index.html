@@ -252,6 +252,13 @@ body.reordering,body.reordering *{cursor:grabbing!important}
 .more-btn{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;min-height:32px;padding:0 8px 0 0;border:0;background:transparent;font-size:var(--fs-body);font-weight:600;color:var(--ink)}
 .more-body{display:flex;flex-direction:column;gap:16px}
 .tile-more{gap:16px;padding:4px 16px 16px}
+/* Fabric swatches: colour sampled from Luckyleo's fabric charts. */
+.dot.empty{background:var(--surface);box-shadow:inset 0 0 0 1px var(--control)}
+.color-row{display:flex;align-items:center;gap:16px}
+.color-input{width:44px;height:44px;padding:4px;border:1px solid var(--control);border-radius:var(--r-ctl);background:var(--surface);cursor:pointer}
+.color-input::-webkit-color-swatch-wrapper{padding:0}
+.color-input::-webkit-color-swatch{border:0;border-radius:4px}
+.color-input::-moz-color-swatch{border:0;border-radius:4px}
 /* ===== Spacing and type system (docs/reports/2026-12-05-editing-page-critique.md) =====
    Spacing 4, 8, 16, 24, 32. Line heights on a 4 px grid. Text inside a card
    starts 24 px from its edge. Lines only for card outlines and under table
@@ -432,7 +439,7 @@ td .tag{margin-left:8px}
       .then(function (r) {
         var G = { group: {}, fabric: {}, field: {}, template: {} }, byId = {};
         var groups = r[0].map(function (n) { G.group[n.h] = n.id; byId[n.id] = n.h; return { h: n.h, name: n.v.name || '' }; });
-        var fabrics = r[1].map(function (n, i) { G.fabric[n.h] = n.id; byId[n.id] = n.h; return { h: n.h, name: n.v.name || '', long: n.v.long_name || '', group: byId[n.v.group] || '', seq: i }; });
+        var fabrics = r[1].map(function (n, i) { G.fabric[n.h] = n.id; byId[n.id] = n.h; return { h: n.h, name: n.v.name || '', long: n.v.long_name || '', color: n.v.color || '', group: byId[n.v.group] || '', seq: i }; });
         var fields = r[2].map(function (n) {
           G.field[n.h] = n.id; byId[n.id] = n.h;
           var fb = list(n.v.fabrics).map(function (id) { return byId[id]; }).filter(Boolean), ch = list(n.v.choices);
@@ -455,7 +462,7 @@ td .tag{margin-left:8px}
         S.draftId = draft ? draft.id : null;
         S.data = live;
         if (draft && draft.field && draft.field.value) {
-          try { var d = JSON.parse(draft.field.value); if (d && d.version === 1 && d.data) S.data = d.data; } catch (e) { /* ignore a broken draft */ }
+          try { var d = JSON.parse(draft.field.value); if (d && d.version === 1 && d.data) { S.data = d.data; S.data.fabrics.forEach(function (x) { if (x.color == null) { var lv = byH(live.fabrics, x.h); x.color = lv ? lv.color : ''; } }); } } catch (e) { /* ignore a broken draft */ }
         }
         S.hasDraft = dirty();
         S.history = []; S.phase = 'ready'; S.problems = [];
@@ -571,7 +578,7 @@ td .tag{margin-left:8px}
       .then(function (m) {
         Object.assign(G.group, m); step('Publishing fabrics…');
         return upsertBatch('ll_fabric', changedItems(d.fabrics, live.fabrics).map(function (x) {
-          return { h: x.h, fields: [{ key: 'name', value: x.name.trim() }, { key: 'long_name', value: x.long.trim() }, { key: 'group', value: G.group[x.group] || '' }] };
+          return { h: x.h, fields: [{ key: 'name', value: x.name.trim() }, { key: 'long_name', value: x.long.trim() }, { key: 'group', value: G.group[x.group] || '' }].concat(/^#[0-9A-Fa-f]{6}$/.test(x.color || '') ? [{ key: 'color', value: x.color.toUpperCase() }] : []) };
         }));
       })
       .then(function (m) {
@@ -675,7 +682,7 @@ td .tag{margin-left:8px}
       if (D().fabrics.some(function (x) { return x.group === g && x.name.trim().toLowerCase() === n.toLowerCase(); })) { S.lastAction = n + ' is already in ' + groupName(g); return; }
       snapshot(n + ' added to ' + groupName(g));
       var seq = D().fabrics.reduce(function (m, x) { return Math.max(m, x.seq); }, -1) + 1;
-      D().fabrics.push({ h: uniqueHandle(n, D().fabrics), name: n, long: '', group: g, seq: seq });
+      D().fabrics.push({ h: uniqueHandle(n, D().fabrics), name: n, long: '', color: '', group: g, seq: seq });
       S.newFabricName = ''; focusNext = 'newFabricName'; changed();
     },
     openFabric: function (d) { S.openFabric = S.openFabric === d.v ? null : d.v; S.confirm = null; },
@@ -800,6 +807,7 @@ td .tag{margin-left:8px}
     groupName: function (v, el) { var g = D().groups[+el.dataset.v]; snapOnce('g:' + g.h, 'Group renamed'); g.name = v; changed(); },
     fabName: function (v, el) { var x = fab(el.dataset.v); snapOnce('fn:' + x.h, 'Fabric renamed'); x.name = v; changed(); },
     fabLong: function (v, el) { var x = fab(el.dataset.v); snapOnce('fl:' + x.h, 'Long name changed'); x.long = v; changed(); },
+    fabColor: function (v, el) { var x = fab(el.dataset.v); if (!/^#[0-9A-Fa-f]{6}$/.test(v)) return; snapOnce('fc:' + x.h, x.name + ' colour changed'); x.color = v.toUpperCase(); changed(); },
     fabGroup: function (v, el) { var x = fab(el.dataset.v); snapshot(x.name + ' moved to ' + groupName(v)); x.group = v; changed(); },
     tplName: function (v) { var t = tpl(); if (!t) return; snapOnce('t:' + t.h, 'Template renamed'); t.name = v; changed(); },
     fieldLabel: function (v) { var f = fld(); if (!f) return; snapOnce('fl:' + f.h, 'Label changed'); f.label = v; changed(); },
@@ -816,6 +824,7 @@ td .tag{margin-left:8px}
   var PLUS = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 2.5v9M2.5 7h9"/></svg>';
   var GRIP = '<svg aria-hidden="true" width="10" height="16" viewBox="0 0 10 16" fill="currentColor"><circle cx="2" cy="3" r="1.4"/><circle cx="8" cy="3" r="1.4"/><circle cx="2" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="2" cy="13" r="1.4"/><circle cx="8" cy="13" r="1.4"/></svg>';
   var CHEV = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.5 7 9l3.5-3.5"/></svg>';
+  function swatch(color, cls) { return '<span class="dot' + (cls ? ' ' + cls : '') + (color ? '' : ' empty') + '" aria-hidden="true"' + (color ? ' style="background:' + esc(color) + '"' : '') + '></span>'; }
   function opts(list, sel) { return list.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === sel ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join(''); }
   function pageHead(title, sub, actions) {
     return '<div class="page-head"><div><h1 class="page-title">' + title + '</h1><p class="sub">' + sub + '</p></div>' + (actions ? '<div class="page-actions">' + actions + '</div>' : '') + '</div>';
@@ -848,12 +857,13 @@ td .tag{margin-left:8px}
           '<div class="stack"><label class="lbl" for="fn-' + esc(f.h) + '">Name</label><input class="field" id="fn-' + esc(f.h) + '" data-i="fabName" data-v="' + esc(f.h) + '" value="' + esc(f.name) + '"></div>' +
           '<div class="stack"><label class="lbl" for="fl-' + esc(f.h) + '">Long name <span class="meta">(optional)</span></label><input class="field" id="fl-' + esc(f.h) + '" data-i="fabLong" data-v="' + esc(f.h) + '" value="' + esc(f.long) + '" placeholder="' + esc(f.name) + ' Spandex (not sheer)">' +
           '<p class="meta">Shown instead of the name in fields set to use long names.</p></div>' +
+          '<div class="stack"><label class="lbl" for="fc-' + esc(f.h) + '">Swatch colour</label><div class="color-row"><input type="color" class="color-input" id="fc-' + esc(f.h) + '" data-i="fabColor" data-v="' + esc(f.h) + '" value="' + esc(f.color || '#FFFFFF') + '"><span class="meta">' + (f.color ? esc(f.color) : 'No colour yet') + '</span></div></div>' +
           '<div class="stack"><label class="lbl" for="fg-' + esc(f.h) + '">Group</label><select class="field" id="fg-' + esc(f.h) + '" data-i="fabGroup" data-v="' + esc(f.h) + '">' + opts(groupOpts, f.group) + '</select></div>' +
           '<p class="meta">' + (users.length ? 'Used in ' + plural(users.length, 'field') + ': ' + esc(users.map(function (u) { return u.name || u.label; }).join('; ')) : 'Not used in any field') + '</p>' +
           (S.confirm === 'fabric:' + f.h ? confirmBar('Remove ' + f.name + ' from ' + plural(users.length, 'field') + ' and delete it?', 'removeFabric', f.h, 'Remove everywhere')
             : '<div><button type="button" class="btn sm quiet danger" style="margin-left:-12px" data-a="removeFabric" data-v="' + esc(f.h) + '">Remove fabric</button></div>') + '</div>';
         return '<div class="tile' + (on ? ' on' : '') + '"><button type="button" class="tile-main" id="tile-' + esc(f.h) + '" data-a="openFabric" data-v="' + esc(f.h) + '" aria-expanded="' + on + '">' +
-          '<span class="nm">' + esc(f.name || 'Untitled') + '</span>' + (users.length ? '' : '<span class="flag">Not used</span>') + '</button>' + more + '</div>';
+          swatch(f.color) + '<span class="nm">' + esc(f.name || 'Untitled') + '</span>' + (users.length ? '' : '<span class="flag">Not used</span>') + '</button>' + more + '</div>';
       }).join('');
       var head = '<div class="group-head' + (open ? '' : ' closed') + '">' +
         '<button type="button" class="chev' + (open ? ' open' : '') + '" data-a="toggleCollapse" data-v="' + i + '" aria-expanded="' + open + '" aria-label="' + (open ? 'Collapse ' : 'Expand ') + label + '">' + CHEV + '</button>' +
@@ -920,7 +930,7 @@ td .tag{margin-left:8px}
             (!open ? '' : '<div class="pick-body"><div class="pick-actions"><button type="button" class="btn sm quiet" data-a="addAll" data-v="' + esc(g.h) + '">Select all</button>' +
               '<button type="button" class="btn sm quiet" data-a="clearGroup" data-v="' + esc(g.h) + '">Clear</button></div><div class="checks">' +
               vis.map(function (x) {
-                return '<label class="check"><input type="checkbox" data-a="toggleFabric" data-v="' + esc(x.h) + '"' + (f.fabrics.indexOf(x.h) >= 0 ? ' checked' : '') + '><span>' + esc(x.name) + '</span></label>';
+                return '<label class="check"><input type="checkbox" data-a="toggleFabric" data-v="' + esc(x.h) + '"' + (f.fabrics.indexOf(x.h) >= 0 ? ' checked' : '') + '>' + swatch(x.color, 's') + '<span>' + esc(x.name) + '</span></label>';
               }).join('') + '</div></div>') + '</div>';
         }).join('');
         body = '<div class="stack"><label class="vh" for="q">Search fabrics</label><input class="field search" id="q" data-i="q" value="' + esc(S.q) + '" placeholder="Search fabrics"></div>' +
@@ -1051,11 +1061,11 @@ td .tag{margin-left:8px}
   app.addEventListener('change', function (e) {
     var el = e.target;
     if (el.type === 'checkbox' && el.dataset.a) { A[el.dataset.a](el.dataset); render(); return; }
-    if (el.tagName === 'SELECT' && el.dataset.i) { INPUTS[el.dataset.i](el.value, el); render(); }
+    if ((el.tagName === 'SELECT' || el.type === 'color') && el.dataset.i) { INPUTS[el.dataset.i](el.value, el); render(); }
   });
   app.addEventListener('input', function (e) {
     var el = e.target;
-    if (el.tagName === 'INPUT' && el.type !== 'checkbox' && el.dataset.i) { INPUTS[el.dataset.i](el.value, el); render(); }
+    if (el.tagName === 'INPUT' && el.type !== 'checkbox' && el.type !== 'color' && el.dataset.i) { INPUTS[el.dataset.i](el.value, el); render(); }
   });
   app.addEventListener('keydown', function (e) {
     var g = e.target.closest && e.target.closest('.grip');
